@@ -108,13 +108,15 @@ $roles = [
     'carousel_manager' => 'Quản Lý Carousel',
     'news_manager' => 'Quản Lý Tin Tức',
     'recruitment_manager' => 'Quản Lý Tuyển Dụng',
-    'contact_manager' => 'Quản Lý Liên Hệ'
+    'contact_manager' => 'Quản Lý Liên Hệ',
+    'chat_manager' => 'Quản Lý Chat'
 ];
 $role_colors = [
     'user' => 'secondary', 'admin' => 'danger',
     'user_manager' => 'dark', 'project_manager' => 'primary',
     'carousel_manager' => 'info', 'news_manager' => 'success',
-    'recruitment_manager' => 'warning', 'contact_manager' => 'secondary'
+    'recruitment_manager' => 'warning', 'contact_manager' => 'secondary',
+    'chat_manager' => 'primary'
 ];
 ?>
 <!DOCTYPE html>
@@ -131,10 +133,15 @@ $role_colors = [
 <body>
 <?php include 'sidebar.php'; ?>
 <div class="main-content">
-    <div class="page-header">
-        <div>
-            <h1><i class="fas fa-user-edit text-primary me-2"></i>Hồ Sơ Của Tôi</h1>
-            <p class="mb-0">Cập nhật thông tin cá nhân và thay đổi mật khẩu quản trị.</p>
+    <div class="page-header subpage-header">
+        <div class="page-header-title">
+            <h1><i class="fas fa-user-edit text-primary me-2"></i><span class="title-text">Hồ Sơ Của Tôi</span></h1>
+            <p class="mb-0 text-muted">Cập nhật thông tin cá nhân và thay đổi mật khẩu quản trị.</p>
+        </div>
+        <div class="page-header-actions">
+            <a href="dashboard.php" class="btn btn-outline-secondary btn-back" title="Quay lại Dashboard">
+                <i class="fas fa-arrow-left"></i> <span>Quay lại<span class="btn-back-text-full"> Dashboard</span></span>
+            </a>
         </div>
     </div>
 

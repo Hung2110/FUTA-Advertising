@@ -17,13 +17,13 @@ $pageTitle = 'Quản Lý Chat Trực Tuyến';
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
         <div class="page-header">
-            <div>
-                <h1><i class="fas fa-comments text-primary me-2"></i>Quản Lý Chat Trực Tuyến</h1>
-                <p class="mb-0">Hỗ trợ trực tuyến, tư vấn và phản hồi tin nhắn khách hàng theo thời gian thực.</p>
+            <div class="page-header-title">
+                <h1><i class="fas fa-comments text-primary me-2"></i><span class="title-text">Quản Lý Chat Trực Tuyến</span></h1>
+                <p class="mb-0 text-muted">Hỗ trợ trực tuyến, tư vấn và phản hồi tin nhắn khách hàng theo thời gian thực.</p>
             </div>
-            <div class="d-flex gap-2 flex-wrap">
+            <div class="page-header-actions">
                 <button type="button" class="btn btn-outline-primary" onclick="loadSessions()" title="Tải lại danh sách">
-                    <i class="fas fa-sync-alt me-1"></i> Làm mới
+                    <i class="fas fa-sync-alt me-1"></i> <span>Làm mới</span>
                 </button>
             </div>
         </div>
@@ -53,7 +53,7 @@ $pageTitle = 'Quản Lý Chat Trực Tuyến';
                             <div class="text-muted small text-truncate" style="font-size: 11px;">
                                 <span id="headerStatus"></span>
                                 <span class="mx-1">|</span>
-                                <i class="fas fa-phone-alt me-1"></i><span id="headerPhone">---</span>
+                                <i class="fas fa-phone me-1"></i><span id="headerPhone">---</span>
                                 <span class="mx-1 d-none d-sm-inline">|</span>
                                 <span class="d-none d-sm-inline"><i class="fas fa-envelope me-1"></i><span id="headerEmail">---</span></span>
                             </div>

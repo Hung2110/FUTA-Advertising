@@ -44,7 +44,7 @@ function getUniqueSlug($conn, $slug, $id = 0) {
 }
 
 $post_id = isset($_GET['id']) && is_numeric($_GET['id']) ? intval($_GET['id']) : null;
-$post = null;
+$post = [];
 $message = '';
 $message_type = '';
 $is_new_post = ($post_id === null);
@@ -111,7 +111,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
         $file_info = finfo_open(FILEINFO_MIME_TYPE);
         $mime_type = finfo_file($file_info, $_FILES['image']['tmp_name']);
-        finfo_close($file_info);
+        if (PHP_VERSION_ID < 80500) {
+            finfo_close($file_info);
+        }
         $allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
         if (!in_array($mime_type, $allowed_types)) {
@@ -142,12 +144,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($message)) {
-        // Mới: Tự động chèn ảnh đại diện vào đầu nội dung nếu có
-        if (!empty($image_path)) {
-            $image_html = '<p><img src="../' . htmlspecialchars($image_path) . '" class="img-fluid rounded"></p>';
-            $content = $image_html . $content;
-        }
-
         if ($post_id_from_form) { // Chế độ cập nhật
             $stmt = $conn->prepare(
                 "UPDATE posts SET title=?, slug=?, excerpt=?, content=?, image=?, status=?, tags=? WHERE id=?"
@@ -188,9 +184,15 @@ if (!$is_new_post) {
     $stmt->execute();
     $result = $stmt->get_result();
     if ($result->num_rows > 0) {
-        $post = $result->fetch_assoc();
+        $post = $result->fetch_assoc() ?: [];
         // Chuyển đổi tags từ JSON thành chuỗi để hiển thị
         $post['tags_str'] = !empty($post['tags']) ? implode(', ', json_decode($post['tags'], true)) : '';
+
+        // Tách biệt hoàn toàn: loại bỏ ảnh đại diện khỏi nội dung nếu bài cũ từng bị chèn
+        if (!empty($post['image'])) {
+            $clean_img = preg_quote(ltrim($post['image'], '/'), '/');
+            $post['content'] = preg_replace('/^\s*(?:<p[^>]*>)?\s*<img[^>]+src=["\'](?:(?:\.\.\/)+|\/)?' . $clean_img . '["\'][^>]*>\s*(?:<\/p>)?/is', '', $post['content'] ?? '');
+        }
     } else {
         // Nếu không tìm thấy ID, chuyển hướng về trang danh sách
         header('Location: news.php?error=notfound');
@@ -215,14 +217,14 @@ if (!$is_new_post) {
 <body>
 <?php include 'sidebar.php'; ?>
 <div class="main-content">
-    <div class="page-header">
-        <div>
-            <h1><i class="fas fa-<?php echo $is_new_post ? 'plus-circle' : 'edit'; ?> text-primary me-2"></i><?php echo $is_new_post ? 'Thêm Bài Viết Mới' : 'Chỉnh Sửa Bài Viết'; ?></h1>
-            <p class="mb-0"><?php echo $is_new_post ? 'Soạn thảo và xuất bản bài viết tin tức mới.' : 'Cập nhật nội dung và thông tin bài viết tin tức.'; ?></p>
+    <div class="page-header subpage-header">
+        <div class="page-header-title">
+            <h1><i class="fas fa-<?php echo $is_new_post ? 'plus-circle' : 'edit'; ?> text-primary me-2"></i><span class="title-text"><?php echo $is_new_post ? 'Thêm Bài Viết Mới' : 'Chỉnh Sửa Bài Viết'; ?></span></h1>
+            <p class="mb-0 text-muted"><?php echo $is_new_post ? 'Soạn thảo và xuất bản bài viết tin tức mới.' : 'Cập nhật nội dung và thông tin bài viết tin tức.'; ?></p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a href="news.php" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left me-1"></i> Quay lại danh sách
+        <div class="page-header-actions">
+            <a href="news.php" class="btn btn-outline-secondary btn-back" title="Quay lại danh sách bài viết">
+                <i class="fas fa-arrow-left"></i> <span>Quay lại<span class="btn-back-text-full"> danh sách</span></span>
             </a>
         </div>
     </div>

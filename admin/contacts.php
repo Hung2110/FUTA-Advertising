@@ -58,9 +58,9 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
         <div class="page-header">
-            <div>
-                <h1><i class="fas fa-envelope text-primary me-2"></i>Tin Nhắn Liên Hệ</h1>
-                <p class="mb-0">Quản lý và phản hồi các yêu cầu tư vấn quảng cáo từ khách hàng.</p>
+            <div class="page-header-title">
+                <h1><i class="fas fa-envelope text-primary me-2"></i><span class="title-text">Tin Nhắn Liên Hệ</span></h1>
+                <p class="mb-0 text-muted">Quản lý và phản hồi các yêu cầu tư vấn quảng cáo từ khách hàng.</p>
             </div>
         </div>
 
@@ -95,28 +95,53 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th class="ps-3" style="min-width: 50px;">ID</th>
-                                <th style="min-width: 120px;">Họ tên</th>
-                                <th style="min-width: 140px;">Email</th>
-                                <th style="min-width: 100px;">Điện thoại</th>
-                                <th style="min-width: 110px;">Chủ đề</th>
-                                <th style="min-width: 140px;">Tin nhắn</th>
-                                <th style="min-width: 105px;">Ngày gửi</th>
-                                <th class="text-center" style="min-width: 145px; width: 145px;">Trạng thái</th>
-                                <th class="text-end pe-3" style="min-width: 70px;">Thao tác</th>
+                                <th class="col-id text-center"><i class="fas fa-hashtag me-1 text-muted"></i>ID</th>
+                                <th class="col-name"><i class="far fa-user me-1 text-muted"></i>Họ tên</th>
+                                <th class="col-email"><i class="far fa-envelope me-1 text-muted"></i>Email</th>
+                                <th class="col-phone"><i class="fas fa-phone me-1 text-muted"></i>Điện thoại</th>
+                                <th class="col-subject"><i class="fas fa-heading me-1 text-muted"></i>Chủ đề</th>
+                                <th class="col-message"><i class="fas fa-comment-dots me-1 text-muted"></i>Tin nhắn</th>
+                                <th class="col-date text-center"><i class="far fa-calendar-alt me-1 text-muted"></i>Ngày gửi</th>
+                                <th class="col-status text-center"><i class="fas fa-toggle-on me-1 text-muted"></i>Trạng thái</th>
+                                <th class="col-actions text-end pe-3"><i class="fas fa-cog me-1 text-muted"></i>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if ($contacts && $contacts->num_rows > 0): ?>
                                 <?php while($contact = $contacts->fetch_assoc()): ?>
                                     <tr>
-                                        <td data-label="Mã ID" class="ps-3"><strong>#<?php echo $contact['id']; ?></strong></td>
-                                        <td data-label="Họ tên"><span class="fw-semibold text-dark"><?php echo htmlspecialchars($contact['name']); ?></span></td>
-                                        <td data-label="Email"><a href="mailto:<?php echo htmlspecialchars($contact['email']); ?>" class="text-decoration-none"><?php echo htmlspecialchars($contact['email']); ?></a></td>
-                                        <td data-label="Điện thoại"><a href="tel:<?php echo htmlspecialchars($contact['phone']); ?>" class="text-decoration-none text-secondary"><?php echo htmlspecialchars($contact['phone']); ?></a></td>
-                                        <td data-label="Chủ đề"><div class="fw-medium text-dark"><?php echo htmlspecialchars($contact['subject'] ?? ''); ?></div></td>
-                                        <td data-label="Tin nhắn"><div class="text-secondary text-expandable" title="Bấm để xem đầy đủ"><?php echo htmlspecialchars($contact['message']); ?></div></td>
-                                        <td data-label="Ngày gửi" class="text-nowrap text-muted" style="font-size: 13px;"><?php echo date('d/m/Y H:i', strtotime($contact['created_at'])); ?></td>
+                                        <td data-label="Mã ID" class="text-center">
+                                            <span class="badge-id">#<?php echo $contact['id']; ?></span>
+                                        </td>
+                                        <td data-label="Họ tên">
+                                            <div class="contact-name"><?php echo htmlspecialchars($contact['name']); ?></div>
+                                        </td>
+                                        <td data-label="Email">
+                                            <a href="mailto:<?php echo htmlspecialchars($contact['email']); ?>" class="contact-email text-decoration-none">
+                                                <i class="far fa-envelope me-1 text-muted small"></i><?php echo htmlspecialchars($contact['email']); ?>
+                                            </a>
+                                        </td>
+                                        <td data-label="Điện thoại">
+                                            <a href="tel:<?php echo htmlspecialchars($contact['phone']); ?>" class="contact-phone text-decoration-none">
+                                                <i class="fas fa-phone me-1 text-muted small"></i><?php echo htmlspecialchars($contact['phone']); ?>
+                                            </a>
+                                        </td>
+                                        <td data-label="Chủ đề">
+                                            <div class="contact-subject text-truncate" title="<?php echo htmlspecialchars($contact['subject'] ?? ''); ?>">
+                                                <?php echo htmlspecialchars($contact['subject'] ?: 'Không có chủ đề'); ?>
+                                            </div>
+                                        </td>
+                                        <td data-label="Tin nhắn">
+                                            <div class="contact-message-snippet text-expandable" title="Bấm để xem đầy đủ: <?php echo htmlspecialchars($contact['message']); ?>">
+                                                <?php echo htmlspecialchars($contact['message']); ?>
+                                            </div>
+                                        </td>
+                                        <td data-label="Ngày gửi" class="text-center">
+                                            <div class="table-date-cell">
+                                                <span class="date-main"><i class="far fa-calendar-alt me-1 text-secondary opacity-75"></i><?php echo date('d/m/Y', strtotime($contact['created_at'])); ?></span>
+                                                <span class="date-sub"><i class="far fa-clock me-1 text-muted opacity-75"></i><?php echo date('H:i', strtotime($contact['created_at'])); ?></span>
+                                            </div>
+                                        </td>
                                         <td data-label="Trạng thái" class="text-center">
                                             <form method="post" class="d-inline-flex justify-content-center m-0">
                                                 <input type="hidden" name="id" value="<?php echo $contact['id']; ?>">
@@ -131,15 +156,23 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
                                             </form>
                                         </td>
                                         <td data-label="Thao tác" class="text-end pe-3">
-                                            <a href="view_contact.php?id=<?php echo $contact['id']; ?>" class="btn btn-sm btn-info text-white" title="Xem chi tiết">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
+                                            <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                                <a href="view_contact.php?id=<?php echo $contact['id']; ?>" class="action-btn btn-view" title="Xem chi tiết tin nhắn">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="9" class="text-center text-muted py-4">Chưa có tin nhắn nào<?php echo $filter !== 'all' ? ' phù hợp với bộ lọc' : ''; ?></td>
+                                    <td colspan="9" class="p-0 border-0">
+                                        <div class="empty-state-box">
+                                            <div class="empty-icon"><i class="fas fa-envelope-open-text"></i></div>
+                                            <div class="empty-title">Chưa có tin nhắn liên hệ nào</div>
+                                            <div class="empty-desc"><?php echo $filter !== 'all' ? 'Không tìm thấy tin nhắn phù hợp với bộ lọc hiện tại.' : 'Các tin nhắn hoặc yêu cầu tư vấn từ khách hàng sẽ hiển thị tại đây.'; ?></div>
+                                        </div>
+                                    </td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

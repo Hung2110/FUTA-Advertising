@@ -265,3 +265,26 @@
     padding: 20px;
   }
 }
+
+/* Modal nội dung chi tiết dự án */
+#contentModalBody {
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: #333;
+}
+
+#contentModalBody p {
+  margin-bottom: 0.45rem;
+  line-height: 1.5;
+}
+
+#contentModalBody p:last-child {
+  margin-bottom: 0;
+}
+
+#contentModalBody p:empty,
+#contentModalBody p:has(> br:only-child) {
+  margin-bottom: 0.2rem;
+  line-height: 1.1;
+}
+

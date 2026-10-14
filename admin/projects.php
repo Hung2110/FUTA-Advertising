@@ -52,7 +52,8 @@ if ($filter !== 'all') {
     $count_sql .= " WHERE status = '" . $conn->real_escape_string($filter) . "'";
 }
 $total_projects_result = $conn->query($count_sql);
-$total_projects = $total_projects_result ? $total_projects_result->fetch_assoc()['total'] : 0;
+$total_projects_row = $total_projects_result ? $total_projects_result->fetch_assoc() : null;
+$total_projects = $total_projects_row['total'] ?? 0;
 $total_pages = max(1, ceil($total_projects / $limit));
 
 // Lấy danh sách dự án
@@ -79,20 +80,19 @@ $projects = $stmt_projects->get_result();
     <!-- Quill.js CSS -->
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="css/projects.css">
+    <link rel="stylesheet" href="css/projects.css?v=<?php echo time(); ?>">
 </head>
 <body>
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
         <div class="page-header">
-            <div>
-                <h1><i class="fas fa-project-diagram text-primary me-2"></i>Quản Lý Dự Án</h1>
-                <p class="mb-0">Theo dõi, quản lý và cập nhật các dự án quảng cáo.</p>
+            <div class="page-header-title">
+                <h1><i class="fas fa-project-diagram text-primary me-2"></i><span class="title-text">Quản Lý Dự Án</span></h1>
+                <p class="mb-0 text-muted">Theo dõi, quản lý và cập nhật các dự án quảng cáo.</p>
             </div>
-            <div class="d-flex gap-2 flex-wrap">
-                <a href="import.php?type=project" class="btn btn-outline-primary"><i class="fas fa-file-import me-1"></i> Import từ file</a>
+            <div class="page-header-actions">
                 <a href="project-edit.php" class="btn btn-primary">
-                    <i class="fas fa-plus me-1"></i> Thêm dự án mới
+                    <i class="fas fa-plus me-1"></i> <span>Thêm<span class="btn-back-text-full"> dự án mới</span></span>
                 </a>
             </div>
         </div>
@@ -130,13 +130,13 @@ $projects = $stmt_projects->get_result();
                     <table class="table table-hover align-middle mb-0 table-horizontal">
                         <thead>
                             <tr>
-                                <th class="text-center d-none d-md-table-cell" style="width: 14.285%;">ID</th>
-                                <th class="text-center" style="width: 14.285%;">Hình ảnh</th>
-                                <th class="text-start ps-2" style="width: 14.285%;">Dự án</th>
-                                <th class="text-center d-none d-md-table-cell" style="width: 14.285%;">Tác giả</th>
-                                <th class="text-center d-none d-md-table-cell" style="width: 14.285%;">Trạng thái</th>
-                                <th class="text-center d-none d-md-table-cell" style="width: 14.285%;">Ngày tạo</th>
-                                <th class="text-center pe-3" style="width: 14.285%;">Thao tác</th>
+                                <th class="col-id text-center d-none d-md-table-cell"><i class="fas fa-hashtag me-1 text-muted"></i>ID</th>
+                                <th class="col-thumb text-center"><i class="far fa-image me-1 text-muted"></i>Ảnh</th>
+                                <th class="col-main text-start ps-2"><i class="fas fa-project-diagram me-1 text-muted"></i>Dự án</th>
+                                <th class="col-author text-center d-none d-md-table-cell"><i class="far fa-user me-1 text-muted"></i>Tác giả</th>
+                                <th class="col-status text-center d-none d-md-table-cell"><i class="fas fa-toggle-on me-1 text-muted"></i>Trạng thái</th>
+                                <th class="col-date text-center d-none d-md-table-cell"><i class="far fa-calendar-alt me-1 text-muted"></i>Ngày tạo</th>
+                                <th class="col-actions text-end pe-3"><i class="fas fa-cog me-1 text-muted"></i>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -169,12 +169,19 @@ $projects = $stmt_projects->get_result();
                                 $summary_text = !empty($project['client']) ? trim(strip_tags($project['client'])) : trim(strip_tags($project['description'] ?? ''));
                                 $summary_text = preg_replace('/\s+/', ' ', $summary_text);
                                 $project_url = "../project-detail.php?id=" . $project['id'];
+                                $preview_desc = $project['description'] ?? '';
+                                if (!empty($project['preview_image'])) {
+                                    $clean_img = preg_quote(ltrim($project['preview_image'], '/'), '/');
+                                    $preview_desc = preg_replace('/^\s*(?:<p[^>]*>)?\s*<img[^>]+src=["\'](?:(?:\.\.\/)+|\/)?' . $clean_img . '["\'][^>]*>\s*(?:<\/p>)?/is', '', $preview_desc);
+                                }
                             ?>
                             <tr>
-                                <td class="text-center fw-bold text-secondary d-none d-md-table-cell">#<?php echo $project['id']; ?></td>
-                                <td class="text-center" style="width: 14.285%;">
+                                <td class="col-id text-center d-none d-md-table-cell">
+                                    <span class="badge-id">#<?php echo $project['id']; ?></span>
+                                </td>
+                                <td class="col-thumb text-center">
                                     <?php if (!empty($project_img)): ?>
-                                        <a href="javascript:void(0)" class="btn-view d-inline-block"
+                                        <a href="javascript:void(0)" class="btn-view d-inline-block thumb-link"
                                             data-bs-toggle="modal" data-bs-target="#viewProjectModal"
                                             data-title="<?php echo htmlspecialchars($project['title']); ?>"
                                             data-author="<?php echo htmlspecialchars($project['author'] ?? 'Admin'); ?>"
@@ -184,66 +191,87 @@ $projects = $stmt_projects->get_result();
                                             data-image="<?php echo htmlspecialchars($project_img); ?>"
                                             data-video="<?php echo htmlspecialchars($project_video); ?>"
                                             data-client="<?php echo htmlspecialchars($project['client'] ?? ''); ?>"
-                                            data-content="<?php echo htmlspecialchars($project['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                            data-content="<?php echo htmlspecialchars($preview_desc, ENT_QUOTES, 'UTF-8'); ?>"
                                             title="Xem ảnh & dự án">
-                                            <img src="<?php echo htmlspecialchars($project_img); ?>" alt="Ảnh dự án" class="post-table-img" onerror="this.parentElement.style.display='none';">
+                                            <div class="project-thumb-wrap">
+                                                <img src="<?php echo htmlspecialchars($project_img); ?>" alt="Ảnh dự án" class="project-table-img" onerror="this.parentElement.outerHTML='<div class=\'post-table-img-placeholder\'><i class=\'far fa-image\'></i></div>';">
+                                                <?php if (!empty($project_video)): ?>
+                                                    <span class="video-badge" title="Có video demo"><i class="fas fa-play"></i></span>
+                                                <?php endif; ?>
+                                            </div>
                                         </a>
+                                    <?php else: ?>
+                                        <div class="post-table-img-placeholder" title="Không có ảnh">
+                                            <i class="far fa-image"></i>
+                                        </div>
                                     <?php endif; ?>
                                 </td>
-                                <td class="ps-2 text-start">
+                                <td class="col-main ps-2 text-start">
                                     <div class="min-w-0">
-                                        <div class="fw-semibold text-dark post-title-text" title="<?php echo htmlspecialchars($project['title']); ?>">
+                                        <div class="project-title-text" title="<?php echo htmlspecialchars($project['title']); ?>">
                                             <?php echo htmlspecialchars($project['title']); ?>
                                         </div>
-                                        <div class="text-muted small mt-1 d-none d-md-block" style="word-break: break-all;">
-                                            <a href="<?php echo $project_url; ?>" target="_blank" class="text-decoration-none text-muted" title="/project-detail.php?id=<?php echo $project['id']; ?>">
-                                                <i class="fas fa-link fa-xs me-1"></i>/project/<?php echo $project['id']; ?>
-                                                <i class="fas fa-external-link-alt fa-xs ms-1"></i>
+                                        <div class="d-none d-md-flex align-items-center gap-2 mt-1 flex-wrap">
+                                            <a href="<?php echo $project_url; ?>" target="_blank" class="project-link-pill" title="/project-detail.php?id=<?php echo $project['id']; ?>">
+                                                <i class="fas fa-link fa-xs text-primary"></i>
+                                                <span class="text-truncate" style="max-width: 260px;">/project/<?php echo $project['id']; ?></span>
+                                                <i class="fas fa-external-link-alt fa-xs opacity-75"></i>
                                             </a>
+                                            <?php if (!empty($project['client'])): ?>
+                                                <span class="client-badge" title="Khách hàng / Đối tác">
+                                                    <i class="far fa-building me-1 text-primary"></i><?php echo htmlspecialchars($project['client']); ?>
+                                                </span>
+                                            <?php endif; ?>
                                         </div>
-                                        <?php if (!empty($summary_text)): ?>
-                                            <div class="d-md-none mt-1 text-muted" style="font-size: 11.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="<?php echo htmlspecialchars($summary_text); ?>">
-                                                <i class="fas fa-quote-left fa-xs me-1 text-primary opacity-50"></i><?php echo htmlspecialchars($summary_text); ?>
-                                            </div>
-                                        <?php endif; ?>
+
                                         <!-- Dòng thông tin dự án đầy đủ trên màn hình nhỏ (< 768px) -->
                                         <div class="d-md-none mt-1 d-flex align-items-center gap-2 flex-wrap post-mobile-meta">
-                                            <span class="badge bg-light text-secondary border">#<?php echo $project['id']; ?></span>
-                                            <span class="badge bg-<?php echo $badge_class[$project['status']] ?? 'secondary'; ?> rounded-pill">
-                                                <?php echo $status_text[$project['status']] ?? $project['status']; ?>
+                                            <span class="badge-id">#<?php echo $project['id']; ?></span>
+                                            <span class="status-pill status-<?php echo $project['status']; ?>">
+                                                <span class="status-dot"></span><?php echo $status_text[$project['status']] ?? $project['status']; ?>
                                             </span>
-                                            <span class="text-secondary fw-medium">
-                                                <i class="far fa-user me-1"></i><?php echo htmlspecialchars($project['author'] ?? 'Admin'); ?>
+                                            <span class="author-badge-sm">
+                                                <i class="far fa-user me-1 text-primary"></i><?php echo htmlspecialchars($project['author'] ?? 'Admin'); ?>
                                             </span>
-                                            <span class="text-muted" style="white-space: nowrap;">
+                                            <span class="text-muted small" style="white-space: nowrap;">
                                                 <i class="far fa-calendar-alt me-1"></i><?php echo date('d/m/Y H:i', strtotime($project['created_at'])); ?>
                                             </span>
+                                            <?php if (!empty($project['client'])): ?>
+                                                <span class="client-badge w-100 text-truncate">
+                                                    <i class="far fa-building me-1 text-primary"></i><?php echo htmlspecialchars($project['client']); ?>
+                                                </span>
+                                            <?php endif; ?>
                                             <div class="w-100 mt-1">
-                                                <a href="<?php echo $project_url; ?>" target="_blank" class="text-decoration-none text-muted" style="word-break: break-all; font-size: 11px;">
-                                                    <i class="fas fa-link fa-xs me-1"></i>/project/<?php echo $project['id']; ?>
-                                                    <i class="fas fa-external-link-alt fa-xs ms-1"></i>
+                                                <a href="<?php echo $project_url; ?>" target="_blank" class="project-link-pill w-100" style="word-break: break-all;">
+                                                    <i class="fas fa-link fa-xs text-primary"></i>
+                                                    <span class="text-truncate">/project/<?php echo $project['id']; ?></span>
+                                                    <i class="fas fa-external-link-alt fa-xs ms-auto opacity-75"></i>
                                                 </a>
                                             </div>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="d-none d-md-table-cell text-center">
-                                    <span class="text-secondary fw-medium" title="<?php echo htmlspecialchars($project['author'] ?? 'Admin'); ?>">
-                                        <i class="far fa-user me-1 text-muted"></i><?php echo htmlspecialchars($project['author'] ?? 'Admin'); ?>
+                                <td class="col-author d-none d-md-table-cell text-center">
+                                    <span class="author-badge" title="Tác giả: <?php echo htmlspecialchars($project['author'] ?? 'Admin'); ?>">
+                                        <i class="far fa-user text-primary"></i>
+                                        <span class="text-truncate"><?php echo htmlspecialchars($project['author'] ?? 'Admin'); ?></span>
                                     </span>
                                 </td>
-                                <td class="d-none d-md-table-cell text-center">
-                                    <span class="badge bg-<?php echo $badge_class[$project['status']] ?? 'secondary'; ?> rounded-pill px-2 py-1">
-                                        <?php echo $status_text[$project['status']] ?? $project['status']; ?>
+                                <td class="col-status d-none d-md-table-cell text-center">
+                                    <span class="status-pill status-<?php echo $project['status']; ?>">
+                                        <span class="status-dot"></span>
+                                        <span><?php echo $status_text[$project['status']] ?? $project['status']; ?></span>
                                     </span>
                                 </td>
-                                <td class="d-none d-md-table-cell text-center text-muted" style="font-size: 13px; white-space: nowrap;">
-                                    <div><i class="far fa-calendar-alt me-1 text-secondary"></i><?php echo date('d/m/Y', strtotime($project['created_at'])); ?></div>
-                                    <div class="small text-secondary"><i class="far fa-clock me-1 text-muted"></i><?php echo date('H:i', strtotime($project['created_at'])); ?></div>
+                                <td class="col-date d-none d-md-table-cell text-center">
+                                    <div class="table-date-cell">
+                                        <div class="date-main"><i class="far fa-calendar-alt me-1 text-secondary opacity-75"></i><?php echo date('d/m/Y', strtotime($project['created_at'])); ?></div>
+                                        <div class="date-sub"><i class="far fa-clock me-1 text-muted opacity-75"></i><?php echo date('H:i', strtotime($project['created_at'])); ?></div>
+                                    </div>
                                 </td>
-                                <td class="text-center pe-3">
-                                    <div class="d-inline-flex gap-1 justify-content-center">
-                                        <button type="button" class="btn btn-sm btn-outline-info btn-view action-btn" title="Xem trước"
+                                <td class="col-actions text-end pe-3">
+                                    <div class="d-inline-flex gap-1 justify-content-end">
+                                        <button type="button" class="action-btn btn-view" title="Xem trước"
                                             data-bs-toggle="modal" data-bs-target="#viewProjectModal"
                                             data-title="<?php echo htmlspecialchars($project['title']); ?>"
                                             data-author="<?php echo htmlspecialchars($project['author'] ?? 'Admin'); ?>"
@@ -253,19 +281,34 @@ $projects = $stmt_projects->get_result();
                                             data-image="<?php echo !empty($project_img) ? htmlspecialchars($project_img) : ''; ?>"
                                             data-video="<?php echo !empty($project_video) ? htmlspecialchars($project_video) : ''; ?>"
                                             data-client="<?php echo htmlspecialchars($project['client'] ?? ''); ?>"
-                                            data-content="<?php echo htmlspecialchars($project['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                            data-content="<?php echo htmlspecialchars($preview_desc, ENT_QUOTES, 'UTF-8'); ?>"
                                         ><i class="fas fa-eye"></i></button>
-                                        <a href="project-edit.php?id=<?php echo $project['id']; ?>" class="btn btn-sm btn-outline-warning action-btn" title="Sửa"><i class="fas fa-edit"></i></a>
-                                        <form method="POST" class="d-inline" onsubmit="return confirm('Xóa dự án?');">
+                                        <a href="project-edit.php?id=<?php echo $project['id']; ?>" class="action-btn btn-edit" title="Sửa"><i class="fas fa-edit"></i></a>
+                                        <form method="POST" action="project-edit.php" class="d-inline delete-form m-0" data-item-type="dự án" data-item-title="<?php echo htmlspecialchars($project['title']); ?>">
                                             <input type="hidden" name="action" value="delete">
                                             <input type="hidden" name="project_id" value="<?php echo $project['id']; ?>">
-                                            <button type="submit" formaction="project-edit.php" class="btn btn-sm btn-outline-danger action-btn" title="Xóa"><i class="fas fa-trash"></i></button>
+                                            <button type="submit" formaction="project-edit.php" class="action-btn btn-delete" title="Xóa"><i class="fas fa-trash-alt"></i></button>
                                         </form>
                                     </div>
                                 </td>
                             </tr>
                             <?php endwhile; else: ?> 
-                            <tr><td colspan="7" class="text-center text-muted p-5">Chưa có dự án nào</td></tr>
+                            <tr>
+                                <td colspan="7" class="p-0 border-0 text-center">
+                                    <div class="empty-state-box">
+                                        <div class="empty-icon">
+                                            <i class="fas fa-project-diagram"></i>
+                                        </div>
+                                        <div class="empty-title">Chưa có dự án nào</div>
+                                        <div class="empty-desc">Hiện tại chưa có dự án nào trong danh mục hoặc trạng thái này.</div>
+                                        <div class="mt-3">
+                                            <a href="project-edit.php" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-plus me-1"></i>Thêm dự án mới
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
@@ -312,7 +355,6 @@ $projects = $stmt_projects->get_result();
                         <span id="viewStatusBadge" class="ms-2"></span>
                     </p>
                     <p id="viewExcerpt" class="lead text-muted fst-italic mb-3" style="display: none;"></p>
-                    <img id="viewImage" src="" alt="Ảnh dự án" class="img-fluid rounded mb-4" style="max-height: 400px; width: 100%; object-fit: cover; display: none;">
                     <video id="viewVideo" src="" controls class="img-fluid rounded mb-4" style="max-height: 400px; width: 100%; display: none;"></video>
                     <div id="viewContent" class="ql-editor" style="min-height: 300px; padding: 0;"></div>
                 </div>
@@ -324,6 +366,6 @@ $projects = $stmt_projects->get_result();
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/projects.js"></script>
+    <script src="js/projects.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

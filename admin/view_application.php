@@ -21,6 +21,12 @@ if ($result->num_rows === 0) {
 
 $app = $result->fetch_assoc();
 $stmt->close();
+
+if (!$app) {
+    header('Location: applications.php');
+    exit();
+}
+
 log_activity($conn, "Xem hồ sơ ứng viên #" . $app['id'] . " (" . $app['fullname'] . ")", 'applications');
 ?>
 <!DOCTYPE html>
@@ -37,17 +43,17 @@ log_activity($conn, "Xem hồ sơ ứng viên #" . $app['id'] . " (" . $app['ful
 <body>
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-user-tie text-primary me-2"></i>Hồ Sơ Ứng Viên</h1>
-                <p class="mb-0">Xem thông tin chi tiết hồ sơ ứng viên và file CV đính kèm.</p>
-            </div>
-            <div class="d-flex gap-2 flex-wrap">
-                <a href="applications.php" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Quay lại danh sách
-                </a>
-            </div>
+    <div class="page-header subpage-header">
+        <div class="page-header-title">
+            <h1><i class="fas fa-user-tie text-primary me-2"></i><span class="title-text">Hồ Sơ Ứng Viên</span></h1>
+            <p class="mb-0 text-muted">Xem thông tin chi tiết hồ sơ ứng viên và file CV đính kèm.</p>
         </div>
+        <div class="page-header-actions">
+            <a href="applications.php" class="btn btn-outline-secondary btn-back" title="Quay lại danh sách ứng tuyển">
+                <i class="fas fa-arrow-left"></i> <span>Quay lại<span class="btn-back-text-full"> danh sách</span></span>
+            </a>
+        </div>
+    </div>
         
         <div class="row">
             <!-- Cột thông tin -->
@@ -64,7 +70,7 @@ log_activity($conn, "Xem hồ sơ ứng viên #" . $app['id'] . " (" . $app['ful
                         <span class="info-label"><i class="fas fa-envelope me-2 text-muted"></i>Email</span>
                         <div class="info-value"><a href="mailto:<?php echo htmlspecialchars($app['email']); ?>"><?php echo htmlspecialchars($app['email']); ?></a></div>
 
-                        <span class="info-label"><i class="fas fa-phone-alt me-2 text-muted"></i>Số điện thoại</span>
+                        <span class="info-label"><i class="fas fa-phone me-2 text-muted"></i>Số điện thoại</span>
                         <div class="info-value"><a href="tel:<?php echo htmlspecialchars($app['phone']); ?>"><?php echo htmlspecialchars($app['phone']); ?></a></div>
 
                         <span class="info-label"><i class="fas fa-briefcase me-2 text-muted"></i>Vị trí ứng tuyển</span>

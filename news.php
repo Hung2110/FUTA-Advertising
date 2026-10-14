@@ -4,12 +4,22 @@ require_once 'db.php';
 $pageStyles = ['css/news.css'];
 $pageTitle = "Tin Tức & Dự Án";
 $current_lang = isset($_COOKIE['language']) ? $_COOKIE['language'] : 'vi';
-include 'includes/header.php'; 
-$type = isset($_GET['type']) ? $_GET['type'] : 'all';
 
-// Xây dựng truy vấn lấy dữ liệu từ cả bảng posts và projects
-$sql_posts = "SELECT 'post' as type, id, title COLLATE utf8mb4_unicode_ci AS title, slug COLLATE utf8mb4_unicode_ci AS slug, image COLLATE utf8mb4_unicode_ci AS image, excerpt COLLATE utf8mb4_unicode_ci AS excerpt, created_at FROM posts WHERE status = 'published'";
-$sql_projects = "SELECT 'project' as type, id, title COLLATE utf8mb4_unicode_ci AS title, CAST(id AS CHAR) COLLATE utf8mb4_unicode_ci as slug, preview_image COLLATE utf8mb4_unicode_ci as image, client COLLATE utf8mb4_unicode_ci as excerpt, created_at FROM projects WHERE status = 'published'";
+$type = isset($_GET['type']) ? $_GET['type'] : 'all';
+$search = isset($_GET['search']) ? trim($_GET['search']) : (isset($_GET['s']) ? trim($_GET['s']) : '');
+
+// Xây dựng điều kiện tìm kiếm nếu người dùng nhập từ khóa
+$search_sql_post = "";
+$search_sql_project = "";
+if (!empty($search)) {
+    $escaped_search = $conn->real_escape_string($search);
+    $search_sql_post = " AND (title LIKE '%$escaped_search%' OR excerpt LIKE '%$escaped_search%' OR content LIKE '%$escaped_search%')";
+    $search_sql_project = " AND (title LIKE '%$escaped_search%' OR client LIKE '%$escaped_search%' OR description LIKE '%$escaped_search%')";
+}
+
+// Xây dựng truy vấn lấy dữ liệu từ cả bảng posts và projects (chỉ lấy bài đã xuất bản status = 'published')
+$sql_posts = "SELECT 'post' as type, id, title COLLATE utf8mb4_unicode_ci AS title, slug COLLATE utf8mb4_unicode_ci AS slug, image COLLATE utf8mb4_unicode_ci AS image, excerpt COLLATE utf8mb4_unicode_ci AS excerpt, created_at FROM posts WHERE status = 'published' $search_sql_post";
+$sql_projects = "SELECT 'project' as type, id, title COLLATE utf8mb4_unicode_ci AS title, CAST(id AS CHAR) COLLATE utf8mb4_unicode_ci as slug, preview_image COLLATE utf8mb4_unicode_ci as image, client COLLATE utf8mb4_unicode_ci as excerpt, created_at FROM projects WHERE status = 'published' $search_sql_project";
 
 // Thêm LIMIT 50 để tránh sập bộ nhớ khi lượng bài viết quá lớn
 if ($type === 'post') {
@@ -43,6 +53,14 @@ if ($result) {
         $items[] = $row;
     }
 }
+
+// Nếu tìm kiếm từ khóa mà tin bị ẩn hoặc không có bài nào -> chuyển về trang tin tức & dự án luôn
+if (!empty($search) && empty($items)) {
+    header('Location: news.php');
+    exit;
+}
+
+include 'includes/header.php'; 
 ?>
 
 <div class="news-banner">
@@ -62,9 +80,10 @@ if ($result) {
         <div class="col-lg-8">
             <!-- Menu phân loại -->
             <div class="filter-menu mb-4 d-flex justify-content-center gap-2">
-                <a href="?type=all" class="btn <?php echo $type == 'all' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_all">Tất cả</a>
-                <a href="?type=post" class="btn <?php echo $type == 'post' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_news">Tin Tức</a>
-                <a href="?type=project" class="btn <?php echo $type == 'project' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_project">Dự án</a>
+                <?php $search_param = !empty($search) ? '&search=' . urlencode($search) : ''; ?>
+                <a href="?type=all<?php echo $search_param; ?>" class="btn <?php echo $type == 'all' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_all">Tất cả</a>
+                <a href="?type=post<?php echo $search_param; ?>" class="btn <?php echo $type == 'post' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_news">Tin Tức</a>
+                <a href="?type=project<?php echo $search_param; ?>" class="btn <?php echo $type == 'project' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_project">Dự án</a>
             </div>
 
             <div class="row"> 
@@ -116,9 +135,9 @@ if ($result) {
             <div class="sidebar ps-lg-4">
                 <div class="widget mb-5">
                     <h4 class="widget-title" data-i18n="news.search">Tìm kiếm</h4>
-                    <form action="" class="search-form">
+                    <form action="news.php" method="GET" class="search-form">
                         <div class="input-group">
-                            <input type="text" class="form-control" data-i18n-placeholder="news.search_placeholder" placeholder="Nhập từ khóa...">
+                            <input type="text" name="search" class="form-control" value="<?php echo htmlspecialchars($search); ?>" data-i18n-placeholder="news.search_placeholder" placeholder="Nhập từ khóa...">
                             <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button>
                         </div>
                     </form>

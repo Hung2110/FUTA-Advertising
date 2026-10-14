@@ -1,48 +1,60 @@
 <?php 
 require_once 'db.php';
 $current_lang = isset($_COOKIE['language']) ? $_COOKIE['language'] : 'vi';
-$pageStyles = ['css/project-detail.css'];
-// Kiểm tra xem Slug có được cung cấp không
-if (!isset($_GET['slug']) || empty($_GET['slug'])) {
+$slug = isset($_GET['slug']) ? trim($_GET['slug']) : '';
+$id = isset($_GET['id']) && is_numeric($_GET['id']) ? intval($_GET['id']) : 0;
+
+// Nếu không có slug hoặc id, chuyển thẳng về trang tin tức & dự án
+if (empty($slug) && $id <= 0) {
     header('Location: news.php');
     exit;
 }
 
-$slug = $_GET['slug'];
-
-// Lấy thông tin bài viết từ CSDL
-// Lưu ý: Tôi giả định cột nội dung chi tiết tên là 'content'. Nếu trong DB của bạn tên khác (ví dụ: body, description), hãy sửa lại.
-$stmt = $conn->prepare("SELECT * FROM posts WHERE slug = ? AND status = 'published'");
-$stmt->bind_param("s", $slug);
+// Lấy thông tin bài viết từ CSDL (chỉ bài viết đang xuất bản status = 'published')
+if (!empty($slug)) {
+    $stmt = $conn->prepare("SELECT * FROM posts WHERE slug = ? AND status = 'published'");
+    $stmt->bind_param("s", $slug);
+} else {
+    $stmt = $conn->prepare("SELECT * FROM posts WHERE id = ? AND status = 'published'");
+    $stmt->bind_param("i", $id);
+}
 $stmt->execute();
 $result = $stmt->get_result();
 
+// Nếu không tìm thấy bài viết hoặc bài viết bị ẩn -> chuyển thẳng về trang tin tức & dự án luôn
 if ($result->num_rows === 0) {
-    // Nếu không tìm thấy bài viết
-    $pageTitle = "Không tìm thấy bài viết";
-    $pageStyles = ['css/project-detail.css'];
-    include 'includes/header.php';
-    echo "<div class='container my-5 text-center'><h1 data-i18n='news.not_found_desc'>Bài viết không tồn tại hoặc đã bị xóa.</h1><a href='news.php' class='btn btn-primary mt-3' data-i18n='news.back_to_news'>Quay lại trang Tin Tức</a></div>";
-    include 'includes/footer.php';
+    $stmt->close();
+    header('Location: news.php');
     exit;
 }
 
 $post = $result->fetch_assoc();
 $stmt->close();
 
+if (!$post) {
+    header('Location: news.php');
+    exit;
+}
+
 // Xử lý nội dung đa ngôn ngữ
-$display_title = $post['title'];
-$display_excerpt = $post['excerpt'];
-$display_content = $post['content'];
+$display_title = $post['title'] ?? '';
+$display_excerpt = $post['excerpt'] ?? '';
+$display_content = $post['content'] ?? '';
 
 if ($current_lang === 'en' && !empty($post['title_en'])) {
     $display_title = $post['title_en'];
-    $display_excerpt = !empty($post['excerpt_en']) ? $post['excerpt_en'] : $post['excerpt'];
-    $display_content = !empty($post['content_en']) ? $post['content_en'] : $post['content'];
+    $display_excerpt = !empty($post['excerpt_en']) ? $post['excerpt_en'] : ($post['excerpt'] ?? '');
+    $display_content = !empty($post['content_en']) ? $post['content_en'] : ($post['content'] ?? '');
 } elseif ($current_lang === 'cn' && !empty($post['title_cn'])) {
     $display_title = $post['title_cn'];
-    $display_excerpt = !empty($post['excerpt_cn']) ? $post['excerpt_cn'] : $post['excerpt'];
-    $display_content = !empty($post['content_cn']) ? $post['content_cn'] : $post['content'];
+    $display_excerpt = !empty($post['excerpt_cn']) ? $post['excerpt_cn'] : ($post['excerpt'] ?? '');
+    $display_content = !empty($post['content_cn']) ? $post['content_cn'] : ($post['content'] ?? '');
+}
+
+// Tách biệt ảnh đại diện: loại bỏ thẻ ảnh đại diện nếu từng bị chèn ở đầu nội dung
+if (!empty($post['image'])) {
+    $clean_img = preg_quote(ltrim($post['image'], '/'), '/');
+    $display_content = preg_replace('/^\s*(?:<p[^>]*>)?\s*<img[^>]+src=["\'](?:(?:\.\.\/)+|\/)?' . $clean_img . '["\'][^>]*>\s*(?:<\/p>)?/is', '', $display_content);
 }
 
 // Lấy các bài viết mới nhất cho Sidebar (trừ bài hiện tại)
@@ -57,7 +69,7 @@ while($row = $recent_posts_result->fetch_assoc()) {
 $recent_posts_stmt->close();
 
 // Thiết lập tiêu đề trang và file CSS (Tái sử dụng CSS của project-detail để giống giao diện)
-$pageTitle = htmlspecialchars($display_title);
+$pageTitle = "Tin Tức | " . htmlspecialchars($display_title);
 $pageStyles = ['css/project-detail.css']; 
 include 'includes/header.php'; 
 ?>

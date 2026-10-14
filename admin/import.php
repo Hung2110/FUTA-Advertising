@@ -1,5 +1,9 @@
 <?php
 require_once 'auth_check.php'; // Kiểm tra đăng nhập và quyền
+
+// Chuyển hướng về dashboard vì tính năng import đã được loại bỏ
+header('Location: dashboard.php');
+exit;
 $pageTitle = 'Import Dữ Liệu';
 
 // Lấy loại import mặc định từ URL, ví dụ: import.php?type=project

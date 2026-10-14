@@ -157,21 +157,25 @@ if (!empty($role_filter) && array_key_exists($role_filter, $role_config)) {
 
 // --- Logic to determine view (list or form) ---
 $show_form = false;
-$edit_user = null;
+$is_edit = false;
+$edit_user = [];
 $action_param = $_GET['action'] ?? null;
 $id_param = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($action_param === 'add') {
     $show_form = true;
+    $is_edit = false;
+    $edit_user = [];
 } elseif ($action_param === 'edit' && $id_param > 0) {
     $show_form = true;
+    $is_edit = true;
     $stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
     $stmt->bind_param("i", $id_param);
     $stmt->execute();
     $result = $stmt->get_result();
-    $edit_user = $result->fetch_assoc();
+    $edit_user = $result->fetch_assoc() ?: [];
     $stmt->close();
-    if (!$edit_user) { // If ID not found, redirect to list
+    if (empty($edit_user)) { // If ID not found, redirect to list
         header('Location: users.php');
         exit;
     }
@@ -201,14 +205,16 @@ $stats = $statsResult ? $statsResult->fetch_assoc() : ['total_users' => 0, 'acti
 <body>
 <?php include 'sidebar.php'; ?>
 <div class="main-content">
-    <div class="page-header">
-        <div>
-            <h1><i class="fas fa-users text-primary me-2"></i>Quản Lý Người Dùng</h1>
-            <p class="mb-0">Quản lý tài khoản, quyền hạn và trạng thái người dùng trong hệ thống.</p>
+    <div class="page-header <?php echo $show_form ? 'subpage-header' : ''; ?>">
+        <div class="page-header-title">
+            <h1><i class="fas fa-<?php echo $show_form ? ($is_edit ? 'user-edit' : 'user-plus') : 'users'; ?> text-primary me-2"></i><span class="title-text"><?php echo $show_form ? ($is_edit ? 'Cập Nhật Người Dùng' : 'Thêm Người Dùng Mới') : 'Quản Lý Người Dùng'; ?></span></h1>
+            <p class="mb-0 text-muted"><?php echo $show_form ? ($is_edit ? 'Chỉnh sửa thông tin tài khoản và phân quyền.' : 'Tạo mới tài khoản và phân quyền quản trị.') : 'Quản lý tài khoản, quyền hạn và trạng thái người dùng trong hệ thống.'; ?></p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
+        <div class="page-header-actions">
             <?php if ($show_form): ?>
-                <a href="users.php" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Quay lại danh sách</a>
+                <a href="users.php" class="btn btn-outline-secondary btn-back" title="Quay lại danh sách người dùng">
+                    <i class="fas fa-arrow-left"></i> <span>Quay lại<span class="btn-back-text-full"> danh sách</span></span>
+                </a>
             <?php else: ?>
                 <a href="users.php?action=add" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Thêm người dùng mới</a>
             <?php endif; ?>
@@ -226,13 +232,13 @@ $stats = $statsResult ? $statsResult->fetch_assoc() : ['total_users' => 0, 'acti
     <?php if ($show_form): ?>
         <div class="card">
             <div class="card-header">
-                <h5><i class="fas fa-<?php echo $edit_user ? 'edit' : 'plus-circle'; ?> me-2"></i><?php echo $edit_user ? 'Cập nhật người dùng' : 'Thêm người dùng mới'; ?></h5>
+                <h5><i class="fas fa-<?php echo $is_edit ? 'edit' : 'plus-circle'; ?> me-2"></i><?php echo $is_edit ? 'Cập nhật người dùng' : 'Thêm người dùng mới'; ?></h5>
             </div>
             <div class="card-body">
                 <form method="POST" action="users.php" class="row g-3">
-                    <input type="hidden" name="action" value="<?php echo $edit_user ? 'edit' : 'add'; ?>">
-                    <?php if ($edit_user): ?>
-                        <input type="hidden" name="id" value="<?php echo $edit_user['id']; ?>">
+                    <input type="hidden" name="action" value="<?php echo $is_edit ? 'edit' : 'add'; ?>">
+                    <?php if ($is_edit): ?>
+                        <input type="hidden" name="id" value="<?php echo htmlspecialchars($edit_user['id'] ?? ''); ?>">
                     <?php endif; ?>
 
                     <div class="col-md-6">
@@ -240,8 +246,12 @@ $stats = $statsResult ? $statsResult->fetch_assoc() : ['total_users' => 0, 'acti
                         <input type="text" class="form-control" name="username" required value="<?php echo htmlspecialchars($edit_user['username'] ?? ''); ?>" placeholder="Nhập tên đăng nhập">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">Mật khẩu <?php echo $edit_user ? '(nhập nếu muốn đổi)' : '*'; ?></label>
-                        <?php if ($edit_user && (!empty(array_intersect(['admin', 'user_manager'], $user_roles)) || ($edit_user['id'] == $_SESSION['admin_id']))): ?>
+                        <label class="form-label fw-semibold">Mật khẩu <?php echo $is_edit ? '(nhập nếu muốn đổi)' : '*'; ?></label>
+                        <?php 
+                            $current_admin_roles = !empty($_SESSION['admin_role']) ? array_map('trim', explode(',', $_SESSION['admin_role'])) : [];
+                            $can_view_current_pass = $is_edit && (count(array_intersect(['admin', 'user_manager'], $current_admin_roles)) > 0 || (isset($_SESSION['admin_id']) && ($edit_user['id'] ?? 0) == $_SESSION['admin_id']));
+                            if ($can_view_current_pass): 
+                        ?>
                             <div class="mb-2 p-2 px-3 bg-light rounded border d-flex justify-content-between align-items-center">
                                 <span class="small text-muted"><i class="fas fa-key me-1 text-warning"></i> Mật khẩu hiện hành:</span>
                                 <div class="d-flex align-items-center gap-2">
@@ -254,10 +264,10 @@ $stats = $statsResult ? $statsResult->fetch_assoc() : ['total_users' => 0, 'acti
                             </div>
                         <?php endif; ?>
                         <div class="input-group">
-                            <input type="password" class="form-control" name="password" id="passwordInput" placeholder="<?php echo $edit_user ? 'Nhập mật khẩu mới nếu muốn đổi' : 'Mặc định: 123456'; ?>" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
+                            <input type="password" class="form-control" name="password" id="passwordInput" placeholder="<?php echo $is_edit ? 'Nhập mật khẩu mới nếu muốn đổi' : 'Mặc định: 123456'; ?>" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
                             <button class="btn btn-outline-secondary" type="button" id="togglePassword" title="Hiện/Ẩn mật khẩu"><i class="fas fa-eye"></i></button>
                         </div>
-                        <?php if ($edit_user): ?>
+                        <?php if ($is_edit): ?>
                             <div class="form-text text-muted" style="font-size: 12px;"><i class="fas fa-info-circle"></i> Để trống ô trên nếu bạn muốn giữ nguyên mật khẩu hiện hành.</div>
                         <?php endif; ?>
                     </div>
@@ -308,8 +318,8 @@ $stats = $statsResult ? $statsResult->fetch_assoc() : ['total_users' => 0, 'acti
                     <div class="col-12 d-flex justify-content-end gap-2">
                         <a href="users.php" class="btn btn-outline-secondary">Hủy</a>
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-<?php echo $edit_user ? 'save' : 'plus'; ?> me-1"></i>
-                            <?php echo $edit_user ? 'Cập nhật' : 'Thêm mới'; ?>
+                            <i class="fas fa-<?php echo $is_edit ? 'save' : 'plus'; ?> me-1"></i>
+                            <?php echo $is_edit ? 'Cập nhật' : 'Thêm mới'; ?>
                         </button>
                     </div>
                 </form>
@@ -339,58 +349,77 @@ $stats = $statsResult ? $statsResult->fetch_assoc() : ['total_users' => 0, 'acti
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-3" style="min-width: 50px;">ID</th>
-                                <th style="min-width: 120px;">Tên đăng nhập</th>
-                                <th style="min-width: 130px;">Họ tên</th>
-                                <th style="min-width: 140px;">Email</th>
-                                <th style="min-width: 120px;">Vai trò</th>
-                                <th style="min-width: 95px;">Trạng thái</th>
-                                <th style="min-width: 110px;">Ngày tạo</th>
-                                <th class="text-end pe-3" style="min-width: 105px;">Thao tác</th>
+                                <th class="col-id text-center"><i class="fas fa-hashtag me-1 text-muted"></i>ID</th>
+                                <th class="col-username"><i class="fas fa-at me-1 text-muted"></i>Tên đăng nhập</th>
+                                <th class="col-fullname"><i class="far fa-user me-1 text-muted"></i>Họ tên</th>
+                                <th class="col-email"><i class="far fa-envelope me-1 text-muted"></i>Email</th>
+                                <th class="col-role"><i class="fas fa-shield-alt me-1 text-muted"></i>Vai trò</th>
+                                <th class="col-status text-center"><i class="fas fa-toggle-on me-1 text-muted"></i>Trạng thái</th>
+                                <th class="col-date text-center"><i class="far fa-calendar-alt me-1 text-muted"></i>Ngày tạo</th>
+                                <th class="col-actions text-end pe-3"><i class="fas fa-cog me-1 text-muted"></i>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if ($users->num_rows): ?>
                                 <?php while($user = $users->fetch_assoc()): ?>
                                     <tr>
-                                        <td data-label="Mã ID"><strong>#<?php echo $user['id']; ?></strong></td>
-                                        <td data-label="Tên đăng nhập"><?php echo htmlspecialchars($user['username']); ?></td>
-                                        <td data-label="Họ tên"><div><?php echo htmlspecialchars($user['fullname']); ?></div></td>
-                                        <td data-label="Email"><div><?php echo htmlspecialchars($user['email']); ?></div></td>
-                                        <td data-label="Vai trò">
-                                            <div>
-                                            <?php 
+                                        <td data-label="Mã ID" class="col-id text-center">
+                                            <span class="badge-id">#<?php echo $user['id']; ?></span>
+                                        </td>
+                                        <td data-label="Tên đăng nhập" class="col-username">
+                                            <span class="fw-semibold text-dark">@<?php echo htmlspecialchars($user['username']); ?></span>
+                                        </td>
+                                        <td data-label="Họ tên" class="col-fullname">
+                                            <div class="d-inline-flex align-items-center gap-2">
+                                                <div class="avatar-sm-circle"><?php echo strtoupper(mb_substr($user['fullname'] ?: $user['username'], 0, 1, 'UTF-8')); ?></div>
+                                                <span class="fw-medium text-dark"><?php echo htmlspecialchars($user['fullname']); ?></span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Email" class="col-email">
+                                            <a href="mailto:<?php echo htmlspecialchars($user['email']); ?>" class="text-decoration-none text-muted small">
+                                                <i class="far fa-envelope me-1 text-secondary opacity-75"></i><?php echo htmlspecialchars($user['email']); ?>
+                                            </a>
+                                        </td>
+                                        <td data-label="Vai trò" class="col-role">
+                                            <div class="d-flex flex-wrap gap-1">
+                                             <?php 
                                                 $user_roles_arr = !empty($user['role']) ? explode(',', $user['role']) : [];
                                                 foreach ($user_roles_arr as $r) {
-                                                    $r = trim($r); // Loại bỏ khoảng trắng thừa để khớp với key trong $role_config
+                                                    $r = trim($r);
                                                     if (empty($r)) continue;
                                                     $label = $role_config[$r]['label'] ?? ucfirst($r);
                                                     $color = $role_config[$r]['color'] ?? 'secondary';
-                                                    echo '<span class="badge bg-'.$color.' me-1">'.$label.'</span>';
+                                                    echo '<span class="badge bg-'.$color.'-subtle text-'.$color.' border border-'.$color.'-subtle px-2 py-1" style="font-size: 11px;">'.$label.'</span>';
                                                 }
                                             ?>
                                             </div>                                            
                                         </td>
-                                        <td data-label="Trạng thái">
-                                            <span class="badge bg-<?php echo $user['status'] === 'active' ? 'success' : 'secondary'; ?>">
-                                                <?php echo ucfirst($user['status']); ?>
+                                        <td data-label="Trạng thái" class="col-status text-center">
+                                            <span class="status-pill <?php echo $user['status'] === 'active' ? 'status-active' : 'status-inactive'; ?>">
+                                                <span class="status-dot"></span>
+                                                <span><?php echo $user['status'] === 'active' ? 'Hoạt động' : 'Tạm khóa'; ?></span>
                                             </span>
                                         </td>
-                                        <td data-label="Ngày tạo" style="font-size: 13px; color: #6b7280;"><?php echo date('d/m/Y H:i', strtotime($user['created_at'])); ?></td>
-                                        <td data-label="Thao tác" class="text-end">
-                                            <div class="d-flex gap-2 justify-content-end">
-                                                <a href="view_user.php?id=<?php echo $user['id']; ?>" class="btn btn-sm btn-info" title="Xem">
+                                        <td data-label="Ngày tạo" class="col-date text-center">
+                                            <div class="table-date-cell">
+                                                <span class="date-main"><i class="far fa-calendar-alt me-1 text-secondary opacity-75"></i><?php echo date('d/m/Y', strtotime($user['created_at'])); ?></span>
+                                                <span class="date-sub"><i class="far fa-clock me-1 text-muted opacity-75"></i><?php echo date('H:i', strtotime($user['created_at'])); ?></span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Thao tác" class="col-actions text-end pe-3">
+                                            <div class="d-inline-flex gap-1 justify-content-end">
+                                                <a href="view_user.php?id=<?php echo $user['id']; ?>" class="action-btn btn-view" title="Xem chi tiết">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
-                                                <a href="users.php?action=edit&id=<?php echo $user['id']; ?>" class="btn btn-sm btn-warning" title="Sửa">
+                                                <a href="users.php?action=edit&id=<?php echo $user['id']; ?>" class="action-btn btn-edit" title="Sửa">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
                                                 <?php if ($user['id'] != $_SESSION['admin_id']): ?>
-                                                    <form method="POST" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa người dùng này?');">
+                                                    <form method="POST" action="users.php" class="d-inline delete-form m-0" data-item-type="tài khoản" data-item-title="<?php echo htmlspecialchars($user['fullname'] . ' (@' . $user['username'] . ')'); ?>">
                                                         <input type="hidden" name="action" value="delete">
                                                         <input type="hidden" name="id" value="<?php echo $user['id']; ?>">
-                                                        <button type="submit" class="btn btn-sm btn-danger" title="Xóa">
-                                                            <i class="fas fa-trash"></i>
+                                                        <button type="submit" class="action-btn btn-delete" title="Xóa">
+                                                            <i class="fas fa-trash-alt"></i>
                                                         </button>
                                                     </form>
                                                 <?php endif; ?>
@@ -400,9 +429,19 @@ $stats = $statsResult ? $statsResult->fetch_assoc() : ['total_users' => 0, 'acti
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="8" class="empty-state">
-                                        <i class="fas fa-users"></i>
-                                        <p class="mb-0">Chưa có người dùng nào</p>
+                                    <td colspan="8" class="p-0 border-0">
+                                        <div class="empty-state-box">
+                                            <div class="empty-icon">
+                                                <i class="fas fa-users"></i>
+                                            </div>
+                                            <div class="empty-title">Chưa có người dùng nào</div>
+                                            <div class="empty-desc">Hiện tại chưa có người dùng nào phù hợp với bộ lọc hiện tại.</div>
+                                            <div class="mt-3">
+                                                <a href="users.php?action=add" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-plus me-1"></i>Thêm người dùng mới
+                                                </a>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endif; ?>
@@ -414,6 +453,6 @@ $stats = $statsResult ? $statsResult->fetch_assoc() : ['total_users' => 0, 'acti
     <?php endif; ?>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/users.js"></script>
+<script src="js/users.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

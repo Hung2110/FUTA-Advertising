@@ -228,7 +228,7 @@ if ($has_chat_table) {
                 </div>
                 <div class="d-none d-sm-flex align-items-center gap-2">
                     <span class="badge bg-success-subtle text-success border-0 px-2.5 py-1.5 rounded-pill small fw-medium">
-                        <i class="fas fa-circle me-1 status-dot"></i>10 phân hệ hoạt động
+                        <i class="fas fa-circle me-1 status-dot"></i>9 phân hệ hoạt động
                     </span>
                 </div>
             </div>
@@ -248,7 +248,7 @@ if ($has_chat_table) {
                             <a class="dropdown-item py-2 active d-flex justify-content-between align-items-center btn-dropdown-filter" href="#" data-target="all">
                                 <span class="d-flex align-items-center"><i class="fas fa-th-large me-2 text-secondary filter-icon"></i>Tất cả phân hệ</span>
                                 <div class="d-flex align-items-center gap-1.5">
-                                    <span class="badge rounded-pill bg-light text-secondary border filter-dropdown-badge">10</span>
+                                    <span class="badge rounded-pill bg-light text-secondary border filter-dropdown-badge">9</span>
                                     <i class="fas fa-check small text-primary filter-check-icon ms-1"></i>
                                 </div>
                             </a>
@@ -318,17 +318,8 @@ if ($has_chat_table) {
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item py-2 d-flex justify-content-between align-items-center btn-dropdown-filter" href="#" data-target="import">
-                                <span class="d-flex align-items-center"><i class="fas fa-file-import me-2 text-amber filter-icon"></i>8. Import Dữ Liệu</span>
-                                <div class="d-flex align-items-center gap-1.5">
-                                    <span class="badge rounded-pill bg-light text-secondary border filter-dropdown-badge"><?php echo $stats['import']; ?></span>
-                                    <i class="fas fa-check small text-primary filter-check-icon d-none ms-1"></i>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
                             <a class="dropdown-item py-2 d-flex justify-content-between align-items-center btn-dropdown-filter" href="#" data-target="contacts">
-                                <span class="d-flex align-items-center"><i class="fas fa-envelope me-2 text-warning filter-icon"></i>9. Liên Hệ</span>
+                                <span class="d-flex align-items-center"><i class="fas fa-envelope me-2 text-warning filter-icon"></i>8. Liên Hệ</span>
                                 <div class="d-flex align-items-center gap-1.5">
                                     <span class="badge rounded-pill bg-light text-secondary border filter-dropdown-badge"><?php echo $stats['contacts']; ?></span>
                                     <i class="fas fa-check small text-primary filter-check-icon d-none ms-1"></i>
@@ -337,7 +328,7 @@ if ($has_chat_table) {
                         </li>
                         <li>
                             <a class="dropdown-item py-2 d-flex justify-content-between align-items-center btn-dropdown-filter" href="#" data-target="chat">
-                                <span class="d-flex align-items-center"><i class="fas fa-comments me-2 text-info filter-icon"></i>10. Quản Lý Chat</span>
+                                <span class="d-flex align-items-center"><i class="fas fa-comments me-2 text-info filter-icon"></i>9. Quản Lý Chat</span>
                                 <div class="d-flex align-items-center gap-1.5">
                                     <span class="badge rounded-pill bg-light text-secondary border filter-dropdown-badge"><?php echo $stats['chat']; ?></span>
                                     <i class="fas fa-check small text-primary filter-check-icon d-none ms-1"></i>
@@ -349,9 +340,9 @@ if ($has_chat_table) {
 
                 <!-- Thanh nút lọc nhanh (Pills) cho Desktop màn hình rộng - Cuộn ngang mượt mà, đầy đủ thông tin -->
                 <div class="dashboard-filter-pills d-none d-lg-flex align-items-center gap-1.5 flex-nowrap overflow-x-auto">
-                    <button type="button" class="btn btn-sm btn-section-filter active" data-target="all" title="Xem tất cả 10 phân hệ">
+                    <button type="button" class="btn btn-sm btn-section-filter active" data-target="all" title="Xem tất cả 9 phân hệ">
                         <i class="fas fa-th-large me-1"></i>Tất cả
-                        <span class="filter-count-badge">10</span>
+                        <span class="filter-count-badge">9</span>
                     </button>
                     <button type="button" class="btn btn-sm btn-section-filter" data-target="users" title="Quản lý người dùng: <?php echo $stats['users']; ?> tài khoản">
                         <i class="fas fa-users me-1 text-navy"></i>Người dùng
@@ -380,10 +371,6 @@ if ($has_chat_table) {
                     <button type="button" class="btn btn-sm btn-section-filter" data-target="logs" title="Nhật ký hoạt động: <?php echo $stats['logs']; ?> lượt ghi">
                         <i class="fas fa-history me-1 text-secondary"></i>Nhật ký
                         <span class="filter-count-badge"><?php echo $stats['logs']; ?></span>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-section-filter" data-target="import" title="Lịch sử import: <?php echo $stats['import']; ?> lần">
-                        <i class="fas fa-file-import me-1 text-amber"></i>Import
-                        <span class="filter-count-badge"><?php echo $stats['import']; ?></span>
                     </button>
                     <button type="button" class="btn btn-sm btn-section-filter" data-target="contacts" title="Liên hệ từ khách hàng: <?php echo $stats['contacts']; ?> liên hệ">
                         <i class="fas fa-envelope me-1 text-warning"></i>Liên hệ
@@ -856,46 +843,7 @@ if ($has_chat_table) {
                 </div>
             </div>
 
-            <!-- 8. IMPORT DỮ LIỆU (import.php) -->
-            <div class="col-12 col-xl-6 section-card-col" data-section="import">
-                <div class="card dashboard-table-card card-section-import">
-                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge-module badge-mod-import">
-                                <i class="fas fa-file-import"></i> Import Dữ Liệu
-                            </span>
-                            <h6 class="mb-0 fw-bold text-dark">Nhập dữ liệu nhanh</h6>
-                        </div>
-                        <a href="import.php" class="btn btn-sm btn-outline-amber btn-card-more">
-                            Vào trang Import <i class="fas fa-arrow-right ms-1 small"></i>
-                        </a>
-                    </div>
-                    <div class="card-body p-3">
-                        <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded border mb-2">
-                            <div>
-                                <div class="fw-semibold text-dark"><i class="fas fa-file-word text-primary me-2"></i>Tải lên file Word (.docx) hoặc PDF</div>
-                                <div class="text-muted small mt-1">Chuyển đổi văn bản thành Dự án hoặc Bài viết tin tức tự động.</div>
-                            </div>
-                            <a href="import.php" class="btn btn-sm btn-primary rounded-pill px-3 py-1 text-nowrap">
-                                <i class="fas fa-upload me-1"></i> Tải file
-                            </a>
-                        </div>
-                        <?php if ($recent_imports && $recent_imports->num_rows > 0): ?>
-                            <div class="small fw-semibold text-muted mb-2"><i class="fas fa-history me-1"></i>Lần import gần nhất:</div>
-                            <ul class="list-group list-group-flush small">
-                                <?php while($imp = $recent_imports->fetch_assoc()): ?>
-                                    <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center border-0">
-                                        <span class="text-truncate table-title-truncate-lg"><?php echo htmlspecialchars($imp['action']); ?></span>
-                                        <span class="text-muted"><?php echo date('d/m H:i', strtotime($imp['created_at'])); ?></span>
-                                    </li>
-                                <?php endwhile; ?>
-                            </ul>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 9. LIÊN HỆ (contacts.php) -->
+            <!-- 8. LIÊN HỆ (contacts.php) -->
             <div class="col-12 col-xl-6 section-card-col" data-section="contacts">
                 <div class="card dashboard-table-card card-section-contacts">
                     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -957,7 +905,7 @@ if ($has_chat_table) {
                 </div>
             </div>
 
-            <!-- 10. QUẢN LÝ CHAT (chat.php) -->
+            <!-- 9. QUẢN LÝ CHAT (chat.php) -->
             <div class="col-12 col-xl-6 section-card-col" data-section="chat">
                 <div class="card dashboard-table-card card-section-chat">
                     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">

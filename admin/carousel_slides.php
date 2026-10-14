@@ -29,7 +29,9 @@ function handle_upload($file_key, $current_path = '', $allowed_types = [], $max_
 
         $file_info = finfo_open(FILEINFO_MIME_TYPE);
         $mime_type = finfo_file($file_info, $file['tmp_name']);
-        finfo_close($file_info);    
+        if (PHP_VERSION_ID < 80500) {
+            finfo_close($file_info);
+        }    
 
         if (!empty($allowed_types) && !in_array($mime_type, $allowed_types)) {
             $message = "Lỗi: Định dạng file '{$file['name']}' không được phép.";
@@ -101,9 +103,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
         }
 
         if (isset($stmt) && $stmt->execute()) {
-            if ($action === 'add') {
-                $log_action .= " (ID: " . $conn->insert_id . ")";
-            }
             if ($action === 'add') {
                 $log_action .= " (ID: " . $conn->insert_id . ")";
             }
@@ -200,13 +199,13 @@ if (isset($post_message)) {
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
         <div class="page-header">
-            <div>
-                <h1><i class="fas fa-images text-primary me-2"></i>Quản Lý Carousel</h1>
-                <p class="mb-0">Quản lý hình ảnh và thứ tự hiển thị banner/slide trên trang chủ.</p>
+            <div class="page-header-title">
+                <h1><i class="fas fa-images text-primary me-2"></i><span class="title-text">Quản Lý Carousel</span></h1>
+                <p class="mb-0 text-muted">Quản lý hình ảnh và thứ tự hiển thị banner/slide trên trang chủ.</p>
             </div>
-            <div class="d-flex gap-2 flex-wrap">
+            <div class="page-header-actions">
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#slideModal" id="addSlideBtn">
-                    <i class="fas fa-plus me-1"></i> Thêm slide mới
+                    <i class="fas fa-plus me-1"></i> <span>Thêm<span class="btn-back-text-full"> slide mới</span></span>
                 </button>
             </div>
         </div>
@@ -241,50 +240,101 @@ if (isset($post_message)) {
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-3" style="min-width: 50px;">ID</th>
-                                <th style="min-width: 90px;">Ảnh</th>
-                                <th style="min-width: 65px;">Thứ tự</th>
-                                <th class="text-center" style="min-width: 95px;">Trạng thái</th>
-                                <th style="min-width: 95px;">Ngày đăng</th>
-                                <th class="text-end pe-3" style="min-width: 90px;">Thao tác</th>
+                                <th class="col-id text-center"><i class="fas fa-hashtag me-1 text-muted"></i>ID</th>
+                                <th class="col-slide-img text-center"><i class="far fa-image me-1 text-muted"></i>Ảnh Slide</th>
+                                <th class="col-main"><i class="fas fa-heading me-1 text-muted"></i>Thông tin Banner</th>
+                                <th class="col-order text-center"><i class="fas fa-sort-numeric-down me-1 text-muted"></i>Thứ tự</th>
+                                <th class="col-status text-center"><i class="fas fa-toggle-on me-1 text-muted"></i>Trạng thái</th>
+                                <th class="col-date text-center"><i class="far fa-calendar-alt me-1 text-muted"></i>Ngày đăng</th>
+                                <th class="col-actions text-end pe-3"><i class="fas fa-cog me-1 text-muted"></i>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (!empty($slides)): ?>
                                 <?php foreach($slides as $slide): ?>
                                 <tr>
-                                    <td data-label="Mã ID"><?php echo $slide['id']; ?></td>
-                                    <td data-label="Hình ảnh">
-                                        <img src="../<?php echo htmlspecialchars($slide['image_path'] ?: 'assets/images/service/billboard.jpg'); ?>" alt="Slide image" class="slide-image">
+                                    <td data-label="Mã ID" class="col-id text-center">
+                                        <span class="badge-id">#<?php echo $slide['id']; ?></span>
                                     </td>
-                                    <td data-label="Thứ tự"><?php echo $slide['sort_order']; ?></td>
-                                    <td data-label="Trạng thái" class="text-center">
-                                        <span class="badge bg-<?php echo $slide['status']=='active' ? 'success' : 'secondary'; ?>">
-                                            <?php echo ucfirst($slide['status']); ?>
+                                    <td data-label="Hình ảnh" class="col-slide-img text-center">
+                                        <a href="../<?php echo htmlspecialchars($slide['image_path'] ?: 'assets/images/service/billboard.jpg'); ?>" target="_blank" class="slide-image-wrapper" title="Nhấp để xem ảnh kích thước đầy đủ">
+                                            <img src="../<?php echo htmlspecialchars($slide['image_path'] ?: 'assets/images/service/billboard.jpg'); ?>" alt="Slide #<?php echo $slide['id']; ?>" class="slide-image" onerror="this.src='../assets/images/service/billboard.jpg'">
+                                        </a>
+                                    </td>
+                                    <td data-label="Thông tin Banner" class="col-main">
+                                        <div class="slide-info-wrap">
+                                            <div class="slide-title">
+                                                <?php 
+                                                if (!empty($slide['title'])) {
+                                                    echo htmlspecialchars($slide['title']);
+                                                } else {
+                                                    $filename = basename($slide['image_path']);
+                                                    $clean_name = preg_replace('/^[a-f0-9]+-/', '', $filename);
+                                                    echo 'Banner Slide #' . $slide['id'] . ' &mdash; ' . htmlspecialchars($clean_name);
+                                                }
+                                                ?>
+                                            </div>
+                                            <div class="slide-meta-sub d-flex align-items-center gap-2 mt-1">
+                                                <span class="file-path-badge" title="Tệp ảnh: <?php echo htmlspecialchars(basename($slide['image_path'])); ?>">
+                                                    <i class="far fa-file-image me-1 text-primary"></i><?php echo htmlspecialchars(basename($slide['image_path'])); ?>
+                                                </span>
+                                                <a href="../<?php echo htmlspecialchars($slide['image_path']); ?>" target="_blank" class="preview-link" title="Xem ảnh gốc trong tab mới">
+                                                    <i class="fas fa-external-link-alt me-1"></i>Xem ảnh gốc
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-label="Thứ tự" class="col-order text-center">
+                                        <span class="badge-order" title="Thứ tự hiển thị: <?php echo $slide['sort_order']; ?>">#<?php echo $slide['sort_order']; ?></span>
+                                    </td>
+                                    <td data-label="Trạng thái" class="col-status text-center">
+                                        <span class="status-pill <?php echo $slide['status']=='active' ? 'status-active' : 'status-inactive'; ?>">
+                                            <span class="status-dot"></span>
+                                            <span><?php echo $slide['status']=='active' ? 'Hoạt động' : 'Tạm ẩn'; ?></span>
                                         </span>
                                     </td>
-                                    <td data-label="Ngày đăng"><?php echo date('d/m/Y', strtotime($slide['created_at'])); ?></td>
-                                    <td data-label="Thao tác" class="text-end" style="width: 120px;">
-                                        <button type="button" class="btn btn-sm btn-warning action-btn btn-edit" title="Sửa"
-                                            data-bs-toggle="modal" data-bs-target="#slideModal"
-                                            data-id="<?php echo $slide['id']; ?>"
-                                            data-sort_order="<?php echo $slide['sort_order']; ?>"
-                                            data-status="<?php echo $slide['status']; ?>"
-                                            data-image_path="<?php echo htmlspecialchars($slide['image_path']); ?>">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <form method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa slide này?');">
-                                            <input type="hidden" name="action" value="delete">
-                                            <input type="hidden" name="id" value="<?php echo $slide['id']; ?>">
-                                            <button type="submit" class="btn btn-sm btn-danger action-btn" title="Xóa">
-                                                <i class="fas fa-trash"></i>
+                                    <td data-label="Ngày đăng" class="col-date text-center">
+                                        <div class="table-date-cell">
+                                            <span class="date-main"><i class="far fa-calendar-alt me-1 text-secondary opacity-75"></i><?php echo date('d/m/Y', strtotime($slide['created_at'])); ?></span>
+                                            <span class="date-sub"><i class="far fa-clock me-1 text-muted opacity-75"></i><?php echo date('H:i', strtotime($slide['created_at'])); ?></span>
+                                        </div>
+                                    </td>
+                                    <td data-label="Thao tác" class="col-actions text-end pe-3">
+                                        <div class="d-inline-flex gap-1 justify-content-end">
+                                            <button type="button" class="action-btn btn-edit" title="Chỉnh sửa slide"
+                                                data-bs-toggle="modal" data-bs-target="#slideModal"
+                                                data-id="<?php echo $slide['id']; ?>"
+                                                data-sort_order="<?php echo $slide['sort_order']; ?>"
+                                                data-status="<?php echo $slide['status']; ?>"
+                                                data-image_path="<?php echo htmlspecialchars($slide['image_path']); ?>">
+                                                <i class="fas fa-edit"></i>
                                             </button>
-                                        </form>
+                                            <form method="POST" action="carousel_slides.php" class="d-inline delete-form m-0" data-item-type="slide banner" data-item-title="Slide #<?php echo $slide['id']; ?><?php echo !empty($slide['image_path']) ? ' (' . htmlspecialchars(basename($slide['image_path'])) . ')' : ''; ?>">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="<?php echo $slide['id']; ?>">
+                                                <button type="submit" class="action-btn btn-delete" title="Xóa slide">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>
-                                <tr><td colspan="6" class="text-center text-muted p-5">Chưa có slide nào</td></tr>
+                                <tr>
+                                    <td colspan="7" class="p-0 border-0">
+                                        <div class="empty-state-box">
+                                            <div class="empty-icon"><i class="fas fa-images"></i></div>
+                                            <div class="empty-title">Chưa có slide banner nào</div>
+                                            <div class="empty-desc">Hiện tại chưa có slide quảng cáo nào được kích hoạt hiển thị trên trang chủ website.</div>
+                                            <div class="mt-3">
+                                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#slideModal">
+                                                    <i class="fas fa-plus me-1"></i>Thêm slide mới
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
@@ -336,4 +386,4 @@ if (isset($post_message)) {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/carousel_slides.js"></script>
+    <script src="js/carousel_slides.js?v=<?php echo time(); ?>"></script>

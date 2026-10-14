@@ -328,7 +328,7 @@ usort($grid_services, function($a, $b) {
     <div class="products-grid">
         <?php foreach ($grid_services as $service): ?>
         <a href="<?php echo htmlspecialchars($service['link']); ?>" class="product-item">
-            <img src="<?php echo htmlspecialchars($service['image']); ?>" alt="<?php echo htmlspecialchars($service['title']); ?>" width="800" height="400" fetchpriority="high" decoding="async">
+            <img src="<?php echo htmlspecialchars($service['image']); ?>" alt="<?php echo htmlspecialchars($service['title']); ?>" fetchpriority="high" decoding="async">
             <div class="product-info">
                 <h3 <?php if (!empty($service['i18n'])) echo 'data-i18n="' . htmlspecialchars($service['i18n']) . '"'; ?>><?php echo htmlspecialchars($service['title']); ?></h3>
             </div>

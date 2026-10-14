@@ -21,8 +21,12 @@ if ($result->num_rows === 0) {
 $contact = $result->fetch_assoc();
 $stmt->close();
 
-$status_text = ['pending' => 'Chưa tư vấn', 'done' => 'Đã tư vấn'];
-$status_colors = ['pending' => 'secondary', 'done' => 'success'];
+if (!$contact) {
+    header('Location: contacts.php?error=notfound');
+    exit();
+}
+
+$status_colors = ['new' => 'secondary', 'replied' => 'success'];
 // Xử lý cập nhật trạng thái tư vấn nếu có
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'], $_POST['status'])) {
@@ -53,17 +57,17 @@ $status_text = ['new' => 'Chưa tư vấn', 'replied' => 'Đã tư vấn'];
 <body>
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-envelope-open-text text-primary me-2"></i>Chi Tiết Liên Hệ</h1>
-                <p class="mb-0">Xem thông tin chi tiết và phản hồi yêu cầu tư vấn của khách hàng.</p>
-            </div>
-            <div class="d-flex gap-2 flex-wrap">
-                <a href="contacts.php" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Quay lại danh sách
-                </a>
-            </div>
+    <div class="page-header subpage-header">
+        <div class="page-header-title">
+            <h1><i class="fas fa-envelope-open-text text-primary me-2"></i><span class="title-text">Chi Tiết Liên Hệ</span></h1>
+            <p class="mb-0 text-muted">Xem thông tin chi tiết và phản hồi yêu cầu tư vấn của khách hàng.</p>
         </div>
+        <div class="page-header-actions">
+            <a href="contacts.php" class="btn btn-outline-secondary btn-back" title="Quay lại danh sách liên hệ">
+                <i class="fas fa-arrow-left"></i> <span>Quay lại<span class="btn-back-text-full"> danh sách</span></span>
+            </a>
+        </div>
+    </div>
 
         <?php if ($message): ?>
         <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">

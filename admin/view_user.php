@@ -21,6 +21,11 @@ if ($result->num_rows === 0) {
 $user = $result->fetch_assoc();
 $stmt->close();
 
+if (!$user) {
+    header('Location: users.php?error=notfound');
+    exit();
+}
+
 $roles = [
     'user' => 'Người Dùng',
     'admin' => 'Quản Trị Viên',
@@ -58,17 +63,17 @@ $status_colors = ['active' => 'success', 'inactive' => 'secondary'];
 <body>
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
-        <div class="page-header">
-            <div>
-                <h1><i class="fas fa-user-circle text-primary me-2"></i>Hồ Sơ Người Dùng</h1>
-                <p class="mb-0">Xem chi tiết thông tin tài khoản và vai trò phân quyền người dùng.</p>
-            </div>
-            <div class="d-flex gap-2 flex-wrap">
-                <a href="users.php" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Quay lại danh sách
-                </a>
-            </div>
+    <div class="page-header subpage-header">
+        <div class="page-header-title">
+            <h1><i class="fas fa-user-circle text-primary me-2"></i><span class="title-text">Hồ Sơ Người Dùng</span></h1>
+            <p class="mb-0 text-muted">Xem chi tiết thông tin tài khoản và vai trò phân quyền người dùng.</p>
         </div>
+        <div class="page-header-actions">
+            <a href="users.php" class="btn btn-outline-secondary btn-back" title="Quay lại danh sách người dùng">
+                <i class="fas fa-arrow-left"></i> <span>Quay lại<span class="btn-back-text-full"> danh sách</span></span>
+            </a>
+        </div>
+    </div>
         
         <div class="card profile-card">
             <div class="card-body">

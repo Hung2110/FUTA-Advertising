@@ -73,15 +73,56 @@
         margin-bottom: 30px;
     }
     .project-description {
-        font-size: 1.1rem;
-        line-height: 1.8;
+        font-size: 1.02rem;
+        line-height: 1.5;
         color: #333;
+    }
+    .project-description p {
+        margin-bottom: 0.45rem;
+        line-height: 1.5;
+    }
+    .project-description p:last-child {
+        margin-bottom: 0;
+    }
+    .project-description p:empty,
+    .project-description p:has(> br:only-child) {
+        margin-bottom: 0.2rem;
+        line-height: 1.1;
+    }
+    .project-description h1,
+    .project-description h2,
+    .project-description h3,
+    .project-description h4,
+    .project-description h5,
+    .project-description h6 {
+        margin-top: 1.1rem;
+        margin-bottom: 0.4rem;
+        line-height: 1.3;
+        color: #1a202c;
+    }
+    .project-description ul,
+    .project-description ol {
+        margin-bottom: 0.5rem;
+        padding-left: 1.4rem;
+    }
+    .project-description li {
+        margin-bottom: 0.25rem;
+        line-height: 1.5;
+    }
+    .project-description blockquote {
+        margin: 0.85rem 0;
+        padding: 0.6rem 1rem;
+        border-left: 4px solid #007bff;
+        background: #f8fafc;
+        border-radius: 0 8px 8px 0;
+        color: #4b5563;
+        font-style: italic;
     }
     .project-description img {
         max-width: 100%;
         height: auto;
         border-radius: 8px;
-        margin: 20px 0;
+        margin: 14px 0;
     }
 
     /* Sidebar styling */

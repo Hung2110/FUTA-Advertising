@@ -88,8 +88,9 @@ body {
 
 .card {
     border: none;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-radius: 14px;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    border: 1px solid rgba(226, 232, 240, 0.9);
     overflow: hidden;
     background: #fff;
 }
@@ -100,65 +101,75 @@ body {
 
 .table {
     margin: 0;
-}
-
-.table thead th {
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-size: 11px;
-    color: #6b7280;
-    border-bottom: 2px solid #e5e7eb;
-    background: #f9fafb;
-    padding: 8px 10px;
-    font-weight: 600;
-}
-
-.table tbody td {
-    padding: 8px 10px;
+    width: 100%;
     vertical-align: middle;
-    border-bottom: 1px solid #f3f4f6;
+}
+@media (min-width: 768px) {
+    .table {
+        min-width: 950px;
+    }
 }
 
-.table tbody tr:hover {
-    background: #f9fafb;
+.table .col-id {
+    width: 68px;
+    min-width: 60px;
+    text-align: center;
+}
+.table .col-job {
+    min-width: 220px;
+}
+.table .col-branch {
+    width: 130px;
+    min-width: 115px;
+}
+.table .col-status {
+    width: 125px;
+    min-width: 115px;
+    text-align: center;
+}
+.table .col-desc {
+    width: 190px;
+    min-width: 160px;
+}
+.table .col-salary {
+    width: 110px;
+    min-width: 100px;
+    text-align: center;
+}
+.table .col-date {
+    width: 125px;
+    min-width: 115px;
+    text-align: center;
+}
+.table .col-actions {
+    width: 110px;
+    min-width: 100px;
+    text-align: center;
 }
 
 .job-title {
     font-weight: 600;
-    margin-bottom: 4px;
-    color: #1f2a37;
-    font-size: 15px;
+    margin-bottom: 3px;
+    color: #0f172a;
+    font-size: 14.5px;
+    line-height: 1.4;
 }
 
 .job-meta {
-    font-size: 12px;
-    color: #6b7280;
+    font-size: 11.5px;
+    color: #64748b;
     margin: 0;
 }
 
-.badge-open {
-    background: rgba(40,167,69,0.1);
-    color: #28a745;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-weight: 600;
-    font-size: 12px;
-}
-
-.badge-closed {
-    background: rgba(108,117,125,0.1);
-    color: #6c757d;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-weight: 600;
-    font-size: 12px;
-}
-
 .description-snippet {
-    max-width: 400px;
-    color: #4b5563;
-    font-size: 13px;
-    line-height: 1.5;
+    max-width: 220px;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .file-pill {

@@ -491,8 +491,7 @@ $display_role_str = !empty($display_roles) ? implode(', ', $display_roles) : 'Ch
             font-size: 1.45rem !important;
         }
         .page-header {
-            padding: 16px 20px !important;
-            margin-bottom: 18px !important;
+            margin-bottom: 16px !important;
         }
     }
 
@@ -1497,7 +1496,7 @@ $display_role_str = !empty($display_roles) ? implode(', ', $display_roles) : 'Ch
         <button type="button" class="btn-close d-lg-none mt-1" id="sidebarClose" aria-label="Close"></button>
     </div>
     <ul class="sidebar-menu">
-        <li><a href="dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-home"></i> Dashboard</a></li>
+        <li><a href="dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
         <?php if (!empty(array_intersect(['admin', 'user_manager'], $user_roles))): ?>
         <li><a href="users.php" class="<?php echo in_array(basename($_SERVER['PHP_SELF']), ['users.php', 'view_user.php']) ? 'active' : ''; ?>"><i class="fas fa-users"></i> Quản Lý Người Dùng</a></li>
         <?php endif; ?>
@@ -1529,22 +1528,19 @@ $display_role_str = !empty($display_roles) ? implode(', ', $display_roles) : 'Ch
             </ul>
         </li>
         <?php endif; ?>
-
-        <?php if (in_array('admin', $user_roles)): ?>
-        <li><a href="activity_logs.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'activity_logs.php' ? 'active' : ''; ?>"><i class="fas fa-history"></i> Nhật Ký Hoạt Động</a></li>
-        <?php endif; ?>
-
-        <?php if (!empty(array_intersect(['admin', 'project_manager', 'news_manager'], $user_roles))): ?>
-        <li><a href="import.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'import.php' ? 'active' : ''; ?>"><i class="fas fa-file-import"></i> Import Dữ liệu</a></li>
+        
+         <?php if (!empty(array_intersect(['admin', 'chat_manager'], $user_roles))): ?>
+        <li><a href="chat.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'chat.php' ? 'active' : ''; ?>"><i class="fas fa-comments"></i> Quản Lý Chat</a></li>
         <?php endif; ?>
 
         <?php if (!empty(array_intersect(['admin', 'contact_manager'], $user_roles))): ?>
         <li><a href="contacts.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'contacts.php' ? 'active' : ''; ?>"><i class="fas fa-envelope"></i> Liên hệ</a></li>
         <?php endif; ?>
         
-        <?php if (!empty(array_intersect(['admin', 'chat_manager'], $user_roles))): ?>
-        <li><a href="chat.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'chat.php' ? 'active' : ''; ?>"><i class="fas fa-comments"></i> Quản Lý Chat</a></li>
+        <?php if (in_array('admin', $user_roles)): ?>
+        <li><a href="activity_logs.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'activity_logs.php' ? 'active' : ''; ?>"><i class="fas fa-history"></i> Nhật Ký Hoạt Động</a></li>
         <?php endif; ?>
+ 
     </ul>
 </div>
 
@@ -1696,4 +1692,26 @@ $display_role_str = !empty($display_roles) ? implode(', ', $display_roles) : 'Ch
     </div>
 </div>
 
-<script src="js/sidebar.js"></script>
+<!-- Popup Xác Nhận Xóa Bố Cục Chuẩn Đẹp (Harmonious Modern Popconfirm) -->
+<div id="universalDeletePopup" class="universal-delete-popup" style="display: none;" role="dialog" aria-modal="true">
+    <div class="delete-popup-arrow"></div>
+    <div class="delete-popup-inner">
+        <div class="delete-popup-content-box">
+            <div class="delete-popup-badge flex-shrink-0">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <div class="min-w-0">
+                <div class="delete-popup-title" id="deletePopupTitle">Xác nhận xóa?</div>
+                <div class="delete-popup-subtitle">Không thể hoàn tác</div>
+            </div>
+        </div>
+        <div class="delete-popup-actions-grid">
+            <button type="button" class="btn-popconfirm btn-popconfirm-cancel" id="deletePopupCancelBtn">Hủy</button>
+            <button type="button" class="btn-popconfirm btn-popconfirm-delete" id="deletePopupConfirmBtn">
+                <i class="fas fa-trash-alt me-1" style="font-size: 10px;"></i>Xóa
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="js/sidebar.js?v=<?php echo time(); ?>"></script>

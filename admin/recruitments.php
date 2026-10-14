@@ -238,13 +238,13 @@ if (isset($_GET['edit'])) {
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
         <div class="page-header">
-            <div>
-                <h1><i class="fas fa-briefcase text-primary me-2"></i>Quản Lý Tuyển Dụng</h1>
-                <p class="mb-0">Kiểm soát toàn bộ tin đăng và hồ sơ ứng viên trên một giao diện duy nhất.</p>
+            <div class="page-header-title">
+                <h1><i class="fas fa-briefcase text-primary me-2"></i><span class="title-text">Quản Lý Tuyển Dụng</span></h1>
+                <p class="mb-0 text-muted">Kiểm soát toàn bộ tin đăng và hồ sơ ứng viên trên một giao diện duy nhất.</p>
             </div>
-            <div class="d-flex gap-2 flex-wrap">
+            <div class="page-header-actions">
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#jobModal">
-                    <i class="fas fa-plus me-1"></i> Thêm tin tuyển dụng
+                    <i class="fas fa-plus me-1"></i> <span>Thêm<span class="btn-back-text-full"> tin tuyển dụng</span></span>
                 </button>
             </div>
         </div> 
@@ -280,57 +280,83 @@ if (isset($_GET['edit'])) {
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-3" style="min-width: 50px;">ID</th>
-                                <th style="min-width: 160px;">Công việc</th>
-                                <th style="min-width: 110px;">Nơi làm việc</th>
-                                <th style="min-width: 95px;">Trạng thái</th>
-                                <th style="min-width: 140px;">Mô tả ngắn</th>
-                                <th style="min-width: 90px;">Lương</th>
-                                <th style="min-width: 100px;">Ngày tạo</th>
-                                <th class="text-end pe-3" style="min-width: 90px;">Thao tác</th>
+                                <th class="col-id text-center"><i class="fas fa-hashtag me-1 text-muted"></i>ID</th>
+                                <th class="col-job"><i class="fas fa-briefcase me-1 text-muted"></i>Công việc</th>
+                                <th class="col-branch"><i class="fas fa-map-marker-alt me-1 text-muted"></i>Nơi làm việc</th>
+                                <th class="col-status text-center"><i class="fas fa-toggle-on me-1 text-muted"></i>Trạng thái</th>
+                                <th class="col-desc"><i class="fas fa-align-left me-1 text-muted"></i>Mô tả ngắn</th>
+                                <th class="col-salary text-center"><i class="fas fa-money-bill-wave me-1 text-muted"></i>Lương</th>
+                                <th class="col-date text-center"><i class="far fa-calendar-alt me-1 text-muted"></i>Ngày tạo</th>
+                                <th class="col-actions text-end pe-3"><i class="fas fa-cog me-1 text-muted"></i>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if ($jobs && $jobs->num_rows > 0): ?>
                                 <?php while($job = $jobs->fetch_assoc()): ?>
                                     <tr>
-                                        <td data-label="Mã ID"><strong>#<?php echo $job['id']; ?></strong></td>
-                                        <td data-label="Công việc">
-                                            <p class="job-title mb-1 fw-bold" style="line-height: 1.35;"><?php echo htmlspecialchars($job['title']); ?></p>
+                                        <td data-label="Mã ID" class="col-id text-center">
+                                            <span class="badge-id">#<?php echo $job['id']; ?></span>
+                                        </td>
+                                        <td data-label="Công việc" class="col-job">
+                                            <p class="job-title mb-1"><?php echo htmlspecialchars($job['title']); ?></p>
                                             <p class="job-meta mb-0">
-                                                <a href="../recruitment-detail.php?id=<?php echo $job['id']; ?>&preview=1" target="_blank" class="text-decoration-none small"><i class="fas fa-external-link-alt fa-xs"></i> Xem tin</a>
+                                                <a href="../recruitment-detail.php?id=<?php echo $job['id']; ?>&preview=1" target="_blank" class="text-decoration-none text-muted small"><i class="fas fa-external-link-alt fa-xs me-1 text-primary"></i>Xem tin trên web</a>
                                             </p>
                                         </td>
-                                        <td data-label="Nơi làm việc"><?php echo htmlspecialchars($job['branch'] ?? '—'); ?></td>
-                                        <td data-label="Trạng thái">
-                                            <span class="badge <?php echo $job['status'] === 'open' ? 'badge-open' : 'badge-closed'; ?>">
-                                                <?php echo $job['status'] === 'open' ? 'Đang tuyển' : 'Đã đóng'; ?>
+                                        <td data-label="Nơi làm việc" class="col-branch">
+                                            <span class="text-secondary small"><i class="fas fa-building fa-xs me-1 text-muted"></i><?php echo htmlspecialchars($job['branch'] ?? '—'); ?></span>
+                                        </td>
+                                        <td data-label="Trạng thái" class="col-status text-center">
+                                            <span class="status-pill <?php echo $job['status'] === 'open' ? 'status-open' : 'status-closed'; ?>">
+                                                <span class="status-dot"></span>
+                                                <span><?php echo $job['status'] === 'open' ? 'Đang tuyển' : 'Đã đóng'; ?></span>
                                             </span>
                                         </td>
-                                        <td data-label="Mô tả">
-                                            <div class="description-snippet text-muted text-expandable" style="font-size: 0.88rem; line-height: 1.5;" title="Bấm để xem đầy đủ">
+                                        <td data-label="Mô tả" class="col-desc">
+                                            <div class="description-snippet text-muted" title="<?php echo htmlspecialchars(strip_tags($job['description'])); ?>">
                                                 <?php echo htmlspecialchars(strip_tags($job['description'])); ?>
                                             </div>
                                         </td>
-                                        <td data-label="Lương"><span class="text-primary fw-bold">Thỏa thuận</span></td>
-                                        <td data-label="Ngày tạo" style="font-size: 13px; color: #6b7280;"><?php echo date('d/m/Y H:i', strtotime($job['created_at'])); ?></td>
-                                        <td data-label="Thao tác" class="text-end">
-                                            <div class="table-actions">
-                                                <a href="?edit=<?php echo $job['id']; ?>" class="btn btn-sm btn-warning" title="Sửa">
+                                        <td data-label="Lương" class="col-salary text-center">
+                                            <span class="badge bg-light text-primary border px-2 py-1" style="font-size: 11.5px; font-weight: 600;">Thỏa thuận</span>
+                                        </td>
+                                        <td data-label="Ngày tạo" class="col-date text-center">
+                                            <div class="table-date-cell">
+                                                <span class="date-main"><i class="far fa-calendar-alt me-1 text-secondary opacity-75"></i><?php echo date('d/m/Y', strtotime($job['created_at'])); ?></span>
+                                                <span class="date-sub"><i class="far fa-clock me-1 text-muted opacity-75"></i><?php echo date('H:i', strtotime($job['created_at'])); ?></span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Thao tác" class="col-actions text-end pe-3">
+                                            <div class="d-inline-flex gap-1 justify-content-end">
+                                                <a href="?edit=<?php echo $job['id']; ?>" class="action-btn btn-edit" title="Sửa">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <button type="button" class="btn btn-sm btn-danger" title="Xóa" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="<?php echo $job['id']; ?>">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
+                                                <form method="POST" action="recruitments.php" class="d-inline delete-form m-0" data-item-type="tin tuyển dụng" data-item-title="<?php echo htmlspecialchars($job['title']); ?>">
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="id" value="<?php echo $job['id']; ?>">
+                                                    <button type="submit" class="action-btn btn-delete" title="Xóa" data-id="<?php echo $job['id']; ?>">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="8" class="empty-state">
-                                        <i class="fas fa-briefcase"></i>
-                                        <p class="mb-0">Chưa có tin tuyển dụng nào</p>
+                                    <td colspan="8" class="p-0 border-0">
+                                        <div class="empty-state-box">
+                                            <div class="empty-icon">
+                                                <i class="fas fa-briefcase"></i>
+                                            </div>
+                                            <div class="empty-title">Chưa có tin tuyển dụng nào</div>
+                                            <div class="empty-desc">Hiện tại chưa có tin đăng tuyển dụng nào trong danh sách.</div>
+                                            <div class="mt-3">
+                                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#jobModal">
+                                                    <i class="fas fa-plus me-1"></i>Đăng tin mới
+                                                </button>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endif; ?>
@@ -443,29 +469,12 @@ if (isset($_GET['edit'])) {
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-        <!-- Modal xác nhận xóa -->
-        <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form method="POST" id="deleteForm">
-                        <div class="modal-header">
-                            <h5 class="modal-title"><i class="fas fa-trash text-danger me-2"></i>Xác nhận xóa tin tuyển dụng</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body">
-                            <p>Bạn có chắc chắn muốn xóa tin tuyển dụng này? Thao tác này không thể hoàn tác.</p>
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="id" id="deleteJobId">
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                            <button type="submit" class="btn btn-danger">Xóa</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+        <!-- Form ẩn phục vụ xóa tin tuyển dụng qua popup xác nhận chung -->
+        <form method="POST" id="deleteForm" class="d-none">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" id="deleteJobId">
+        </form>
 
-        <script src="js/recruitments.js"></script>
+        <script src="js/recruitments.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

@@ -19,9 +19,9 @@ $applications = $conn->query("SELECT * FROM applications ORDER BY created_at DES
     <?php include 'sidebar.php'; ?>
     <div class="main-content">
         <div class="page-header">
-            <div>
-                <h1><i class="fas fa-file-alt text-primary me-2"></i>Đơn Ứng Tuyển</h1>
-                <p class="mb-0">Danh sách hồ sơ ứng tuyển và ứng viên nộp hồ sơ xin việc.</p>
+            <div class="page-header-title">
+                <h1><i class="fas fa-file-alt text-primary me-2"></i><span class="title-text">Đơn Ứng Tuyển</span></h1>
+                <p class="mb-0 text-muted">Danh sách hồ sơ ứng tuyển và ứng viên nộp hồ sơ xin việc.</p>
             </div>
         </div>
         
@@ -37,45 +37,72 @@ $applications = $conn->query("SELECT * FROM applications ORDER BY created_at DES
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th class="ps-3" style="min-width: 50px;">ID</th>
-                                <th style="min-width: 120px;">Họ tên</th>
-                                <th style="min-width: 140px;">Email</th>
-                                <th style="min-width: 100px;">Điện thoại</th>
-                                <th style="min-width: 120px;">Vị trí</th>
-                                <th style="min-width: 90px;">CV File</th>
-                                <th style="min-width: 105px;">Ngày nộp</th>
-                                <th class="text-end pe-3" style="min-width: 100px;">Hành động</th>
+                                <th class="col-id text-center"><i class="fas fa-hashtag me-1 text-muted"></i>ID</th>
+                                <th class="col-name"><i class="far fa-user me-1 text-muted"></i>Họ tên</th>
+                                <th class="col-email"><i class="far fa-envelope me-1 text-muted"></i>Email</th>
+                                <th class="col-phone"><i class="fas fa-phone me-1 text-muted"></i>Điện thoại</th>
+                                <th class="col-pos"><i class="fas fa-briefcase me-1 text-muted"></i>Vị trí</th>
+                                <th class="col-cv text-center"><i class="fas fa-file-pdf me-1 text-muted"></i>CV File</th>
+                                <th class="col-date text-center"><i class="far fa-calendar-alt me-1 text-muted"></i>Ngày nộp</th>
+                                <th class="col-actions text-end pe-3"><i class="fas fa-cog me-1 text-muted"></i>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if ($applications->num_rows > 0): ?>
+                            <?php if ($applications && $applications->num_rows > 0): ?>
                                 <?php while($app = $applications->fetch_assoc()): ?>
                                     <tr>
-                                        <td data-label="Mã ID"><strong>#<?php echo $app['id']; ?></strong></td>
-                                        <td data-label="Họ tên"><div class="fw-semibold"><?php echo htmlspecialchars($app['fullname']); ?></div></td>
-                                        <td data-label="Email"><?php echo htmlspecialchars($app['email']); ?></td>
-                                        <td data-label="Điện thoại"><?php echo htmlspecialchars($app['phone']); ?></td>
-                                        <td data-label="Vị trí"><div><?php echo htmlspecialchars($app['position']); ?></div></td>
-                                        <td data-label="CV File">
+                                        <td data-label="Mã ID" class="text-center">
+                                            <span class="badge-id">#<?php echo $app['id']; ?></span>
+                                        </td>
+                                        <td data-label="Họ tên">
+                                            <div class="applicant-name"><?php echo htmlspecialchars($app['fullname']); ?></div>
+                                        </td>
+                                        <td data-label="Email">
+                                            <a href="mailto:<?php echo htmlspecialchars($app['email']); ?>" class="text-decoration-none applicant-email">
+                                                <i class="far fa-envelope me-1 text-muted small"></i><?php echo htmlspecialchars($app['email']); ?>
+                                            </a>
+                                        </td>
+                                        <td data-label="Điện thoại">
+                                            <a href="tel:<?php echo htmlspecialchars($app['phone']); ?>" class="text-decoration-none applicant-phone">
+                                                <i class="fas fa-phone me-1 text-muted small"></i><?php echo htmlspecialchars($app['phone']); ?>
+                                            </a>
+                                        </td>
+                                        <td data-label="Vị trí">
+                                            <span class="badge-position"><?php echo htmlspecialchars($app['position']); ?></span>
+                                        </td>
+                                        <td data-label="CV File" class="text-center">
                                             <?php if ($app['cv_file']): ?>
-                                                <a href="../<?php echo htmlspecialchars($app['cv_file']); ?>" target="_blank" class="btn btn-sm btn-info">
-                                                    <i class="fas fa-download"></i> Xem CV
+                                                <a href="../<?php echo htmlspecialchars($app['cv_file']); ?>" target="_blank" class="btn-cv-download" title="Xem hoặc tải xuống CV">
+                                                    <i class="fas fa-file-pdf"></i> Xem CV
                                                 </a>
                                             <?php else: ?>
-                                                <span class="text-muted">-</span>
+                                                <span class="text-muted small">-</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td data-label="Ngày nộp"><?php echo date('d/m/Y H:i', strtotime($app['created_at'])); ?></td>
-                                        <td data-label="Thao tác" class="text-end">
-                                            <a href="view_application.php?id=<?php echo $app['id']; ?>" class="btn btn-sm btn-primary">
-                                                <i class="fas fa-eye"></i> Xem chi tiết
-                                            </a>
+                                        <td data-label="Ngày nộp" class="text-center">
+                                            <div class="table-date-cell">
+                                                <span class="date-main"><i class="far fa-calendar-alt me-1 text-secondary opacity-75"></i><?php echo date('d/m/Y', strtotime($app['created_at'])); ?></span>
+                                                <span class="date-sub"><i class="far fa-clock me-1 text-muted opacity-75"></i><?php echo date('H:i', strtotime($app['created_at'])); ?></span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Thao tác" class="text-end pe-3">
+                                            <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                                <a href="view_application.php?id=<?php echo $app['id']; ?>" class="action-btn btn-view" title="Xem chi tiết hồ sơ">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted">Chưa có đơn ứng tuyển nào</td>
+                                    <td colspan="8" class="p-0 border-0">
+                                        <div class="empty-state-box">
+                                            <div class="empty-icon"><i class="fas fa-file-alt"></i></div>
+                                            <div class="empty-title">Chưa có đơn ứng tuyển nào</div>
+                                            <div class="empty-desc">Danh sách ứng viên nộp hồ sơ xin việc sẽ hiển thị tại đây khi có hồ sơ mới.</div>
+                                        </div>
+                                    </td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

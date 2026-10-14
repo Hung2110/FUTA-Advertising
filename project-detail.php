@@ -1,47 +1,54 @@
 <?php 
 require_once 'db.php';
 $current_lang = isset($_COOKIE['language']) ? $_COOKIE['language'] : 'vi';
-$pageStyles = ['css/project-detail.css'];
 // Kiểm tra xem ID có được cung cấp và hợp lệ không
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-    header('Location: project.php');
+    header('Location: news.php');
     exit;
 }
 
 $project_id = intval($_GET['id']);
 
-// Lấy thông tin dự án cụ thể từ CSDL
+// Lấy thông tin dự án cụ thể từ CSDL (chỉ dự án đang xuất bản status = 'published')
 $stmt = $conn->prepare("SELECT * FROM projects WHERE id = ? AND status = 'published'");
 $stmt->bind_param("i", $project_id);
 $stmt->execute();
 $result = $stmt->get_result();
 
+// Nếu không tìm thấy dự án hoặc dự án bị ẩn -> chuyển thẳng về trang tin tức & dự án luôn
 if ($result->num_rows === 0) {
-    // Nếu không tìm thấy dự án, hiển thị thông báo lỗi
-    $pageTitle = "Không tìm thấy dự án";
-    $pageStyles = ['css/project-detail.css'];
-    include 'includes/header.php';
-    echo "<div class='container my-5 text-center'><h1 data-i18n='news.project_not_found'>Dự án không tồn tại hoặc chưa được xuất bản.</h1><a href='project.php' class='btn btn-primary mt-3' data-i18n='news.back_to_projects'>Quay lại danh sách dự án</a></div>";
-    include 'includes/footer.php';
+    $stmt->close();
+    header('Location: news.php');
     exit;
 }
 
 $project = $result->fetch_assoc();
 $stmt->close();
 
+if (!$project) {
+    header('Location: news.php');
+    exit;
+}
+
 // Xử lý nội dung đa ngôn ngữ
-$display_title = $project['title'];
-$display_client = $project['client'];
-$display_description = $project['description'];
+$display_title = $project['title'] ?? '';
+$display_client = $project['client'] ?? '';
+$display_description = $project['description'] ?? '';
 
 if ($current_lang === 'en' && !empty($project['title_en'])) {
     $display_title = $project['title_en'];
-    $display_client = !empty($project['client_en']) ? $project['client_en'] : $project['client'];
-    $display_description = !empty($project['description_en']) ? $project['description_en'] : $project['description'];
+    $display_client = !empty($project['client_en']) ? $project['client_en'] : ($project['client'] ?? '');
+    $display_description = !empty($project['description_en']) ? $project['description_en'] : ($project['description'] ?? '');
 } elseif ($current_lang === 'cn' && !empty($project['title_cn'])) {
     $display_title = $project['title_cn'];
-    $display_client = !empty($project['client_cn']) ? $project['client_cn'] : $project['client'];
-    $display_description = !empty($project['description_cn']) ? $project['description_cn'] : $project['description'];
+    $display_client = !empty($project['client_cn']) ? $project['client_cn'] : ($project['client'] ?? '');
+    $display_description = !empty($project['description_cn']) ? $project['description_cn'] : ($project['description'] ?? '');
+}
+
+// Tách biệt ảnh đại diện: loại bỏ thẻ ảnh đại diện nếu từng bị chèn ở đầu mô tả
+if (!empty($project['preview_image'])) {
+    $clean_img = preg_quote(ltrim($project['preview_image'], '/'), '/');
+    $display_description = preg_replace('/^\s*(?:<p[^>]*>)?\s*<img[^>]+src=["\'](?:(?:\.\.\/)+|\/)?' . $clean_img . '["\'][^>]*>\s*(?:<\/p>)?/is', '', $display_description);
 }
 
 // Lấy các dự án khác để hiển thị
@@ -57,7 +64,7 @@ $related_projects_stmt->close();
 
 
 // Thiết lập tiêu đề trang và file CSS
-$pageTitle = "Dự án: " . htmlspecialchars($display_title);
+$pageTitle = "Dự Án | " . htmlspecialchars($display_title);
 $pageStyles = ['css/project-detail.css'];
 include 'includes/header.php'; 
 ?>
@@ -115,8 +122,8 @@ include 'includes/header.php';
                     <!-- Search Widget -->
                     <div class="sidebar-widget">
                         <h3 class="widget-title" data-i18n="project_detail.search">Tìm kiếm</h3>
-                        <form class="search-form">
-                            <input type="text" data-i18n-placeholder="news.search_placeholder" placeholder="Nhập từ khóa...">
+                        <form class="search-form" action="news.php" method="GET">
+                            <input type="text" name="search" data-i18n-placeholder="news.search_placeholder" placeholder="Nhập từ khóa...">
                             <button type="submit"><i class="fas fa-search"></i></button>
                         </form>
                     </div>

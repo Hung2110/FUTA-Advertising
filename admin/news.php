@@ -39,7 +39,8 @@ if ($filter !== 'all') {
     $count_sql .= " WHERE status = '" . $conn->real_escape_string($filter) . "'";
 }
 $total_posts_result = $conn->query($count_sql);
-$total_posts = $total_posts_result ? $total_posts_result->fetch_assoc()['total'] : 0;
+$total_posts_row = $total_posts_result ? $total_posts_result->fetch_assoc() : null;
+$total_posts = $total_posts_row['total'] ?? 0;
 $total_pages = max(1, ceil($total_posts / $limit));
 
 // Lấy bài viết cho trang hiện tại
@@ -64,20 +65,19 @@ $posts = $stmt_posts->get_result();
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/news.css">
+    <link rel="stylesheet" href="css/news.css?v=<?php echo time(); ?>">
 </head>
 <body>
 <?php include 'sidebar.php'; ?>
 <div class="main-content">
     <div class="page-header">
-        <div>
-            <h1><i class="fas fa-newspaper text-primary me-2"></i>Quản Lý Tin Tức</h1>
-            <p class="mb-0">Quản lý, biên tập và xuất bản bài viết tin tức.</p>
+        <div class="page-header-title">
+            <h1><i class="fas fa-newspaper text-primary me-2"></i><span class="title-text">Quản Lý Tin Tức</span></h1>
+            <p class="mb-0 text-muted">Quản lý, biên tập và xuất bản bài viết tin tức.</p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a href="import.php?type=posts" class="btn btn-outline-primary"><i class="fas fa-file-import me-1"></i> Import từ file</a>
+        <div class="page-header-actions">
             <a href="post-edit.php" class="btn btn-primary">
-                <i class="fas fa-plus me-1"></i> Thêm bài viết mới
+                <i class="fas fa-plus me-1"></i> <span>Thêm<span class="btn-back-text-full"> bài viết mới</span></span>
             </a>
         </div>
     </div>
@@ -112,13 +112,13 @@ $posts = $stmt_posts->get_result();
                 <table class="table table-hover align-middle mb-0 table-horizontal">
                     <thead>
                         <tr>
-                            <th class="text-center d-none d-md-table-cell" style="width: 14.285%;">ID</th>
-                            <th class="text-center" style="width: 14.285%;">Hình ảnh</th>
-                            <th class="text-start ps-2" style="width: 14.285%;">Bài viết</th>
-                            <th class="text-center d-none d-md-table-cell" style="width: 14.285%;">Tác giả</th>
-                            <th class="text-center d-none d-md-table-cell" style="width: 14.285%;">Trạng thái</th>
-                            <th class="text-center d-none d-md-table-cell" style="width: 14.285%;">Ngày tạo</th>
-                            <th class="text-center pe-3" style="width: 14.285%;">Thao tác</th>
+                            <th class="col-id text-center d-none d-md-table-cell"><i class="fas fa-hashtag me-1 text-muted"></i>ID</th>
+                            <th class="col-thumb text-center"><i class="far fa-image me-1 text-muted"></i>Ảnh</th>
+                            <th class="col-main text-start ps-2"><i class="far fa-newspaper me-1 text-muted"></i>Bài viết</th>
+                            <th class="col-author text-center d-none d-md-table-cell"><i class="far fa-user me-1 text-muted"></i>Tác giả</th>
+                            <th class="col-status text-center d-none d-md-table-cell"><i class="fas fa-toggle-on me-1 text-muted"></i>Trạng thái</th>
+                            <th class="col-date text-center d-none d-md-table-cell"><i class="far fa-calendar-alt me-1 text-muted"></i>Ngày tạo</th>
+                            <th class="col-actions text-end pe-3"><i class="fas fa-cog me-1 text-muted"></i>Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -135,10 +135,17 @@ $posts = $stmt_posts->get_result();
                             }
                             $summary_text = !empty($post['excerpt']) ? trim(strip_tags($post['excerpt'])) : trim(strip_tags($post['content'] ?? ''));
                             $summary_text = preg_replace('/\s+/', ' ', $summary_text);
+                            $preview_content = $post['content'] ?? '';
+                            if (!empty($post['image'])) {
+                                $clean_img = preg_quote(ltrim($post['image'], '/'), '/');
+                                $preview_content = preg_replace('/^\s*(?:<p[^>]*>)?\s*<img[^>]+src=["\'](?:(?:\.\.\/)+|\/)?' . $clean_img . '["\'][^>]*>\s*(?:<\/p>)?/is', '', $preview_content);
+                            }
                         ?>
                         <tr>
-                            <td class="text-center fw-bold text-secondary d-none d-md-table-cell">#<?php echo $post['id']; ?></td>
-                            <td class="text-center" style="width: 14.285%;">
+                            <td class="col-id text-center d-none d-md-table-cell">
+                                <span class="badge-id">#<?php echo $post['id']; ?></span>
+                            </td>
+                            <td class="col-thumb text-center">
                                 <?php if (!empty($post_img)): ?>
                                     <a href="javascript:void(0)" class="btn-view d-inline-block"
                                         data-bs-toggle="modal" data-bs-target="#viewPostModal"
@@ -146,83 +153,108 @@ $posts = $stmt_posts->get_result();
                                         data-author="<?php echo htmlspecialchars($post['author'] ?? 'Admin'); ?>"
                                         data-created_at="<?php echo date('d/m/Y H:i', strtotime($post['created_at'])); ?>"
                                         data-image="<?php echo htmlspecialchars($post_img); ?>"
-                                        data-content="<?php echo htmlspecialchars($post['content'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-content="<?php echo htmlspecialchars($preview_content, ENT_QUOTES, 'UTF-8'); ?>"
                                         title="Xem ảnh & bài viết">
-                                        <img src="<?php echo htmlspecialchars($post_img); ?>" alt="Ảnh bài viết" class="post-table-img" onerror="this.parentElement.style.display='none';">
+                                        <img src="<?php echo htmlspecialchars($post_img); ?>" alt="Ảnh bài viết" class="post-table-img" onerror="this.parentElement.outerHTML='<div class=\'post-table-img-placeholder\'><i class=\'far fa-image\'></i></div>';">
                                     </a>
+                                <?php else: ?>
+                                    <div class="post-table-img-placeholder" title="Không có ảnh">
+                                        <i class="far fa-image"></i>
+                                    </div>
                                 <?php endif; ?>
                             </td>
-                            <td class="ps-2 text-start">
+                            <td class="col-main ps-2 text-start">
                                 <div class="min-w-0">
-                                    <div class="fw-semibold text-dark post-title-text" title="<?php echo htmlspecialchars($post['title']); ?>"><?php echo htmlspecialchars($post['title']); ?></div>
+                                    <div class="post-title-text" title="<?php echo htmlspecialchars($post['title']); ?>"><?php echo htmlspecialchars($post['title']); ?></div>
                                     <?php $blog_url = "../news_single.php?slug=" . htmlspecialchars($post['slug']); ?>
-                                    <div class="text-muted small mt-1 d-none d-md-block" style="word-break: break-all;">
-                                        <a href="<?php echo $blog_url; ?>" target="_blank" class="text-decoration-none text-muted" title="/news/<?php echo htmlspecialchars($post['slug']); ?>">
-                                            <i class="fas fa-link fa-xs me-1"></i>/news/<?php echo htmlspecialchars($post['slug']); ?>
-                                            <i class="fas fa-external-link-alt fa-xs ms-1"></i>
+                                    <div class="d-none d-md-flex align-items-center gap-2 mt-1 flex-wrap">
+                                        <a href="<?php echo $blog_url; ?>" target="_blank" class="post-link-pill" title="/news/<?php echo htmlspecialchars($post['slug']); ?>">
+                                            <i class="fas fa-link fa-xs text-primary"></i>
+                                            <span class="text-truncate" style="max-width: 260px;">/news/<?php echo htmlspecialchars($post['slug']); ?></span>
+                                            <i class="fas fa-external-link-alt fa-xs opacity-75"></i>
                                         </a>
+                                        <?php if (!empty($summary_text)): ?>
+                                            <span class="post-excerpt-snippet text-muted d-none d-xl-inline-block text-truncate" style="max-width: 320px;" title="<?php echo htmlspecialchars($summary_text); ?>">
+                                                — <?php echo htmlspecialchars($summary_text); ?>
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
-                                    <?php if (!empty($summary_text)): ?>
-                                        <div class="d-md-none mt-1 text-muted" style="font-size: 11.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="<?php echo htmlspecialchars($summary_text); ?>">
-                                            <i class="fas fa-quote-left fa-xs me-1 text-primary opacity-50"></i><?php echo htmlspecialchars($summary_text); ?>
-                                        </div>
-                                    <?php endif; ?>
                                     <!-- Dòng thông tin bài post đầy đủ trên màn hình nhỏ (< 768px) -->
                                     <div class="d-md-none mt-1 d-flex align-items-center gap-2 flex-wrap post-mobile-meta">
-                                        <span class="badge bg-light text-secondary border">#<?php echo $post['id']; ?></span>
-                                        <span class="badge bg-<?php echo $post['status']=='published' ? 'success' : 'secondary'; ?> rounded-pill">
-                                            <?php echo $post['status']=='published' ? 'Đã xuất bản' : 'Bản nháp'; ?>
+                                        <span class="badge-id">#<?php echo $post['id']; ?></span>
+                                        <span class="status-pill <?php echo $post['status']=='published' ? 'status-published' : 'status-draft'; ?>">
+                                            <span class="status-dot"></span><?php echo $post['status']=='published' ? 'Đã xuất bản' : 'Bản nháp'; ?>
                                         </span>
-                                        <span class="text-secondary fw-medium">
-                                            <i class="far fa-user me-1"></i><?php echo htmlspecialchars($post['author'] ?? 'Admin'); ?>
+                                        <span class="author-badge-sm">
+                                            <i class="far fa-user me-1 text-primary"></i><?php echo htmlspecialchars($post['author'] ?? 'Admin'); ?>
                                         </span>
-                                        <span class="text-muted" style="white-space: nowrap;">
+                                        <span class="text-muted small" style="white-space: nowrap;">
                                             <i class="far fa-calendar-alt me-1"></i><?php echo date('d/m/Y H:i', strtotime($post['created_at'])); ?>
                                         </span>
                                         <div class="w-100 mt-1">
-                                            <a href="<?php echo $blog_url; ?>" target="_blank" class="text-decoration-none text-muted" style="word-break: break-all; font-size: 11px;">
-                                                <i class="fas fa-link fa-xs me-1"></i>/news/<?php echo htmlspecialchars($post['slug']); ?>
-                                                <i class="fas fa-external-link-alt fa-xs ms-1"></i>
+                                            <a href="<?php echo $blog_url; ?>" target="_blank" class="post-link-pill w-100" style="word-break: break-all;">
+                                                <i class="fas fa-link fa-xs text-primary"></i>
+                                                <span class="text-truncate">/news/<?php echo htmlspecialchars($post['slug']); ?></span>
+                                                <i class="fas fa-external-link-alt fa-xs ms-auto opacity-75"></i>
                                             </a>
                                         </div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="d-none d-md-table-cell text-center">
-                                <span class="text-secondary fw-medium" title="<?php echo htmlspecialchars($post['author'] ?? 'Admin'); ?>">
-                                    <i class="far fa-user me-1 text-muted"></i><?php echo htmlspecialchars($post['author'] ?? 'Admin'); ?>
+                            <td class="col-author d-none d-md-table-cell text-center">
+                                <span class="author-badge" title="Tác giả: <?php echo htmlspecialchars($post['author'] ?? 'Admin'); ?>">
+                                    <i class="far fa-user text-primary"></i>
+                                    <span class="text-truncate"><?php echo htmlspecialchars($post['author'] ?? 'Admin'); ?></span>
                                 </span>
                             </td>
-                            <td class="d-none d-md-table-cell text-center">
-                                <span class="badge bg-<?php echo $post['status']=='published' ? 'success' : 'secondary'; ?> rounded-pill px-2 py-1">
-                                    <?php echo $post['status']=='published' ? 'Đã xuất bản' : 'Bản nháp'; ?>
+                            <td class="col-status d-none d-md-table-cell text-center">
+                                <span class="status-pill <?php echo $post['status']=='published' ? 'status-published' : 'status-draft'; ?>">
+                                    <span class="status-dot"></span>
+                                    <span><?php echo $post['status']=='published' ? 'Đã xuất bản' : 'Bản nháp'; ?></span>
                                 </span>
                             </td>
-                            <td class="d-none d-md-table-cell text-center text-muted" style="font-size: 13px; white-space: nowrap;">
-                                <div><i class="far fa-calendar-alt me-1 text-secondary"></i><?php echo date('d/m/Y', strtotime($post['created_at'])); ?></div>
-                                <div class="small text-secondary"><i class="far fa-clock me-1 text-muted"></i><?php echo date('H:i', strtotime($post['created_at'])); ?></div>
+                            <td class="col-date d-none d-md-table-cell text-center">
+                                <div class="table-date-cell">
+                                    <div class="date-main"><i class="far fa-calendar-alt me-1 text-secondary opacity-75"></i><?php echo date('d/m/Y', strtotime($post['created_at'])); ?></div>
+                                    <div class="date-sub"><i class="far fa-clock me-1 text-muted opacity-75"></i><?php echo date('H:i', strtotime($post['created_at'])); ?></div>
+                                </div>
                             </td>
-                            <td class="text-center pe-3">
-                                <div class="d-inline-flex gap-1 justify-content-center">
-                                    <button type="button" class="btn btn-sm btn-outline-info btn-view action-btn" title="Xem trước"
+                            <td class="col-actions text-end pe-3">
+                                <div class="d-inline-flex gap-1 justify-content-end">
+                                    <button type="button" class="action-btn btn-view" title="Xem trước"
                                         data-bs-toggle="modal" data-bs-target="#viewPostModal"
                                         data-title="<?php echo htmlspecialchars($post['title']); ?>"
                                         data-author="<?php echo htmlspecialchars($post['author'] ?? 'Admin'); ?>"
                                         data-created_at="<?php echo date('d/m/Y H:i', strtotime($post['created_at'])); ?>"
                                         data-image="<?php echo !empty($post_img) ? htmlspecialchars($post_img) : ''; ?>"
-                                        data-content="<?php echo htmlspecialchars($post['content'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-content="<?php echo htmlspecialchars($preview_content, ENT_QUOTES, 'UTF-8'); ?>"
                                     ><i class="fas fa-eye"></i></button>
-                                    <a href="post-edit.php?id=<?php echo $post['id']; ?>" class="btn btn-sm btn-outline-warning action-btn" title="Sửa"><i class="fas fa-edit"></i></a>
-                                    <form method="POST" class="d-inline" onsubmit="return confirm('Xóa bài viết?');">
+                                    <a href="post-edit.php?id=<?php echo $post['id']; ?>" class="action-btn btn-edit" title="Sửa"><i class="fas fa-edit"></i></a>
+                                    <form method="POST" action="post-edit.php" class="d-inline delete-form m-0" data-item-type="bài viết" data-item-title="<?php echo htmlspecialchars($post['title']); ?>">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="post_id" value="<?php echo $post['id']; ?>">
-                                        <button type="submit" formaction="post-edit.php" class="btn btn-sm btn-outline-danger action-btn" title="Xóa"><i class="fas fa-trash"></i></button>
+                                        <button type="submit" formaction="post-edit.php" class="action-btn btn-delete" title="Xóa"><i class="fas fa-trash-alt"></i></button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
                         <?php endwhile; else: ?> 
-                        <tr><td colspan="7" class="text-center text-muted p-5">Chưa có bài viết</td></tr>
+                        <tr>
+                            <td colspan="7" class="p-0 border-0 text-center">
+                                <div class="empty-state-box">
+                                    <div class="empty-icon">
+                                        <i class="fas fa-newspaper"></i>
+                                    </div>
+                                    <div class="empty-title">Chưa có bài viết nào</div>
+                                    <div class="empty-desc">Hiện tại chưa có bài viết nào trong danh mục hoặc trạng thái này.</div>
+                                    <div class="mt-3">
+                                        <a href="post-edit.php" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-plus me-1"></i>Viết bài mới
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
@@ -266,7 +298,6 @@ $posts = $stmt_posts->get_result();
                     <p class="text-muted">
                         <span id="viewAuthor"></span> — <span id="viewCreatedAt"></span>
                     </p>
-                    <img id="viewImage" src="" alt="Post Image" class="img-fluid rounded mb-4" style="max-height: 400px; width: 100%; object-fit: cover; display: none;">
                     <div id="viewContent" class="ql-editor" style="min-height: 300px; padding: 0;"></div>
                 </div>
                 <div class="modal-footer">
@@ -277,6 +308,6 @@ $posts = $stmt_posts->get_result();
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/news.js"></script>
+<script src="js/news.js?v=<?php echo time(); ?>"></script>
 </body>
 </html>

@@ -25,6 +25,10 @@ try {
             $result = $stmt->get_result();
             if ($id) {
                 $response = $result->fetch_assoc();
+                if ($response && !empty($response['preview_image']) && !empty($response['description'])) {
+                    $clean_img = preg_quote(ltrim($response['preview_image'], '/'), '/');
+                    $response['description'] = preg_replace('/^\s*(?:<p[^>]*>)?\s*<img[^>]+src=["\'](?:(?:\.\.\/)+|\/)?' . $clean_img . '["\'][^>]*>\s*(?:<\/p>)?/is', '', $response['description']);
+                }
             } else {
                 $response = $result->fetch_all(MYSQLI_ASSOC);
             }
@@ -49,6 +53,10 @@ try {
             $result = $stmt->get_result();
             if ($id || $slug) {
                 $response = $result->fetch_assoc();
+                if ($response && !empty($response['image']) && !empty($response['content'])) {
+                    $clean_img = preg_quote(ltrim($response['image'], '/'), '/');
+                    $response['content'] = preg_replace('/^\s*(?:<p[^>]*>)?\s*<img[^>]+src=["\'](?:(?:\.\.\/)+|\/)?' . $clean_img . '["\'][^>]*>\s*(?:<\/p>)?/is', '', $response['content']);
+                }
             } else {
                 $response = $result->fetch_all(MYSQLI_ASSOC);
             }

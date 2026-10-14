@@ -209,5 +209,196 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     initResponsiveFilterDropdown();
+
+    // =========================================================================
+    // POPUP XÁC NHẬN XÓA GẦN NÚT BẤM (CONTEXTUAL DELETE POPCONFIRM)
+    // =========================================================================
+    const deletePopup = document.getElementById('universalDeletePopup');
+    let targetDeleteForm = null;
+    let targetDeleteBtn = null;
+    let targetDeleteLink = null;
+
+    if (deletePopup) {
+        const confirmBtn = document.getElementById('deletePopupConfirmBtn');
+        const cancelBtn = document.getElementById('deletePopupCancelBtn');
+        const popupTitle = document.getElementById('deletePopupTitle');
+        const popupDesc = document.getElementById('deletePopupDesc');
+        const popupItem = document.getElementById('deletePopupItem');
+        const popupArrow = deletePopup.querySelector('.delete-popup-arrow');
+
+        function hideDeletePopup() {
+            deletePopup.style.display = 'none';
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<i class="fas fa-trash-alt me-1" style="font-size: 10px;"></i>Xóa';
+            }
+            targetDeleteForm = null;
+            targetDeleteBtn = null;
+            targetDeleteLink = null;
+        }
+
+        function positionDeletePopup(button) {
+            deletePopup.style.display = 'block';
+            deletePopup.style.visibility = 'hidden';
+
+            const rect = button.getBoundingClientRect();
+            const popupWidth = deletePopup.offsetWidth || 215;
+            const popupHeight = deletePopup.offsetHeight || 90;
+
+            // Tính toán tọa độ ngang (Right aligned with button, with viewport boundary checks)
+            let left = rect.right - popupWidth;
+            const maxRight = (document.documentElement.clientWidth || window.innerWidth) - 10;
+            if (left + popupWidth > maxRight) {
+                left = maxRight - popupWidth;
+            }
+            if (left < 10) {
+                left = 10;
+            }
+
+            // Vị trí mũi tên (Arrow) chỉ vào giữa nút xóa
+            const btnCenterX = rect.left + (rect.width / 2);
+            let arrowLeft = btnCenterX - left - 4.5;
+            arrowLeft = Math.max(14, Math.min(popupWidth - 22, arrowLeft));
+            if (popupArrow) {
+                popupArrow.style.left = arrowLeft + 'px';
+            }
+
+            // Tính toán tọa độ dọc (Ưu tiên hiển thị phía trên nút bấm, nếu chật thì hiển thị bên dưới)
+            const spaceAbove = rect.top;
+            const spaceBelow = window.innerHeight - rect.bottom;
+            let top = 0;
+            if (spaceAbove >= popupHeight + 10) {
+                top = rect.top - popupHeight - 6;
+                deletePopup.classList.add('placement-top');
+                deletePopup.classList.remove('placement-bottom');
+            } else if (spaceBelow >= popupHeight + 10) {
+                top = rect.bottom + 6;
+                deletePopup.classList.add('placement-bottom');
+                deletePopup.classList.remove('placement-top');
+            } else {
+                if (spaceAbove >= spaceBelow) {
+                    top = Math.max(8, rect.top - popupHeight - 6);
+                    deletePopup.classList.add('placement-top');
+                    deletePopup.classList.remove('placement-bottom');
+                } else {
+                    top = Math.min(window.innerHeight - popupHeight - 8, rect.bottom + 6);
+                    deletePopup.classList.add('placement-bottom');
+                    deletePopup.classList.remove('placement-top');
+                }
+            }
+
+            deletePopup.style.position = 'fixed';
+            deletePopup.style.left = left + 'px';
+            deletePopup.style.top = top + 'px';
+            deletePopup.style.visibility = 'visible';
+        }
+
+        // Bắt sự kiện click vào nút xóa trên toàn bộ hệ thống admin
+        document.addEventListener('click', function(e) {
+            const deleteBtn = e.target.closest(
+                '.btn-delete, ' +
+                'button[data-confirm-delete], ' +
+                'button[data-bs-target="#deleteModal"], ' +
+                'button[title*="Xóa"], ' +
+                'a[title*="Xóa"], ' +
+                '.action-btn[title*="Xóa"], ' +
+                '.btn-outline-danger[title*="Xóa"], ' +
+                '.btn-danger[title*="Xóa"], ' +
+                'form.delete-form button[type="submit"]'
+            );
+            if (!deleteBtn) {
+                // Nếu click ngoài popup và ngoài nút xóa -> đóng popup
+                if (!e.target.closest('#universalDeletePopup')) {
+                    if (deletePopup.style.display !== 'none') {
+                        hideDeletePopup();
+                    }
+                }
+                return;
+            }
+
+            const form = deleteBtn.closest('form');
+            const hasDeleteAction = (form && form.querySelector('input[name="action"][value="delete"]')) ||
+                                    (form && form.classList.contains('delete-form')) ||
+                                    (deleteBtn.getAttribute('title') && deleteBtn.getAttribute('title').includes('Xóa')) ||
+                                    deleteBtn.classList.contains('btn-delete') ||
+                                    deleteBtn.dataset.confirmDelete !== undefined ||
+                                    deleteBtn.dataset.bsTarget === '#deleteModal' ||
+                                    (deleteBtn.tagName === 'A' && (deleteBtn.href.includes('action=delete') || deleteBtn.href.includes('delete=')));
+
+            if (!hasDeleteAction) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            targetDeleteForm = form;
+            targetDeleteBtn = deleteBtn;
+            targetDeleteLink = (deleteBtn.tagName === 'A' && deleteBtn.href && !deleteBtn.href.startsWith('javascript:') && !deleteBtn.href.includes('#')) ? deleteBtn.href : null;
+
+            // Xử lý riêng cho trang tuyển dụng nếu có form #deleteForm
+            if (deleteBtn.hasAttribute('data-id')) {
+                const jobId = deleteBtn.getAttribute('data-id') || '';
+                const legacyForm = document.getElementById('deleteForm');
+                const legacyInput = document.getElementById('deleteJobId');
+                if (legacyForm && legacyInput) {
+                    legacyInput.value = jobId;
+                    if (!targetDeleteForm) {
+                        targetDeleteForm = legacyForm;
+                    }
+                }
+            }
+
+            if (popupTitle) {
+                popupTitle.textContent = 'Xác nhận xóa?';
+            }
+
+            positionDeletePopup(deleteBtn);
+        }, true);
+
+        // Nút Hủy
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                hideDeletePopup();
+            });
+        }
+
+        // Nút Xác nhận Xóa
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!targetDeleteForm && !targetDeleteLink) return;
+
+                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width: 12px; height: 12px; border-width: 1.5px;"></span>';
+
+                if (targetDeleteForm) {
+                    if (targetDeleteBtn && targetDeleteBtn.hasAttribute('formaction')) {
+                        targetDeleteForm.action = targetDeleteBtn.getAttribute('formaction');
+                    }
+                    targetDeleteForm.onsubmit = null;
+                    targetDeleteForm.submit();
+                } else if (targetDeleteLink) {
+                    window.location.href = targetDeleteLink;
+                }
+            });
+        }
+
+        // Đóng khi resize hoặc cuộn trang/cuộn bảng (capture phase)
+        window.addEventListener('resize', hideDeletePopup);
+        window.addEventListener('scroll', function() {
+            if (deletePopup.style.display !== 'none') {
+                hideDeletePopup();
+            }
+        }, { passive: true, capture: true });
+
+        // Đóng khi bấm phím ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && deletePopup.style.display !== 'none') {
+                hideDeletePopup();
+            }
+        });
+    }
 });
 

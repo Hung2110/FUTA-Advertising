@@ -189,20 +189,30 @@
 
 /* Khung iPhone bên trái */
 .wifimkt-frame {
-  width: 300px;
-  height: 620px;
+  width: 280px;
+  max-width: 85%;
+  height: auto;
   background: #000;
-  border-radius: 50px;
-  padding: 12px;
+  border: 7px solid #1e293b;
+  border-radius: 40px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08), 0 15px 35px rgba(0, 0, 0, 0.35);
   position: relative;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
   overflow: hidden;
+  padding: 0;
+  display: flex;
 }
+
+.wifimkt-notch {
+  display: none;
+}
+
 .wifimkt-screen {
   width: 100%;
-  height: 100%;
-  border-radius: 40px;
+  height: auto;
+  aspect-ratio: 9 / 19.5;
+  border-radius: 33px;
   object-fit: cover;
+  display: block;
 }
 
 /* Nội dung bên phải */
@@ -253,7 +263,7 @@
   .lcd-frame,
   .wifimkt-frame {
     order: 2; /* Đưa khung màn hình xuống dưới */
-    margin-bottom: 20px;
+    margin: 0 auto 20px auto;
   }
 
   .led-info {
@@ -296,13 +306,27 @@
     max-width: 280px;
     height: auto;
     aspect-ratio: 9 / 16; /* Giữ tỷ lệ khung hình dọc */
+    margin: 0 auto 20px auto;
   }
 
   .wifimkt-frame {
-    width: 90%;
-    max-width: 250px; /* Giảm chiều rộng tối đa để khung trông gọn hơn */
+    width: 230px;
+    max-width: 75%;
     height: auto;
-    aspect-ratio: 9 / 19.5; /* Cập nhật tỷ lệ cho giống điện thoại hiện đại */
+    border: 5px solid #1e293b;
+    border-radius: 32px;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.08), 0 10px 25px rgba(0, 0, 0, 0.3);
+    padding: 0;
+    margin: 0 auto 20px auto;
+  }
+
+  .wifimkt-screen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 19.5;
+    border-radius: 27px;
+    object-fit: cover;
+    display: block;
   }
 
   .info-item {
