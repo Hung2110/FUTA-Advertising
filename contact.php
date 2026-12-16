@@ -3,6 +3,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 require_once 'db.php';
+require_once 'includes/seo_helper.php';
 require_once 'vendor/autoload.php'; // Đảm bảo đã cài đặt PHPMailer qua Composer
 
 $success = isset($_GET['success']) && $_GET['success'] == '1';
@@ -11,12 +12,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
-    $subject = trim($_POST['subject'] ?? '');
+    $website = trim($_POST['website'] ?? $_POST['subject'] ?? '');
     $content = trim($_POST['content'] ?? '');
 
     if ($name && $email && $phone && $content) {
         $stmt = $conn->prepare("INSERT INTO contact (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)");
-        $stmt->bind_param('sssss', $name, $email, $phone, $subject, $content);
+        $stmt->bind_param('sssss', $name, $email, $phone, $website, $content);
         if ($stmt->execute()) {
             $contact_id = $conn->insert_id; // Lấy ID của liên hệ vừa tạo
             $stmt->close();
@@ -79,9 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $adminViewUrl = $protocol . $host . $baseDir . '/admin/view_contact.php?id=' . $contact_id;
 
             // 4. Nội dung Email HTML chuẩn nhận diện thương hiệu FUTA
-            $displaySubject = $subject ?: 'Tư vấn dịch vụ quảng cáo';
             $currentTime = date('d/m/Y H:i:s');
-            $mailSubject = "[FUTA ADVERTISING] Liên hệ mới từ $name - " . $displaySubject;
+            $mailSubject = "[FUTA ADVERTISING] Liên hệ mới từ $name";
             
             $mailBody = '
             <!DOCTYPE html>
@@ -134,8 +134,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <td class="value"><a href="mailto:' . htmlspecialchars($email) . '" style="color:#003366; text-decoration:none;">' . htmlspecialchars($email) . '</a></td>
                             </tr>
                             <tr>
-                                <td class="label">Nhu cầu / Website:</td>
-                                <td class="value">' . htmlspecialchars($displaySubject) . '</td>
+                                <td class="label">Website:</td>
+                                <td class="value">' . (!empty($website) ? htmlspecialchars($website) : '<span style="color:#94a3b8;">Không có</span>') . '</td>
                             </tr>
                             <tr>
                                 <td class="label">Thời gian tiếp nhận:</td>
@@ -144,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </table>
 
                         <div class="message-box">
-                            <div class="message-title">Nội dung tin nhắn khách hàng:</div>
+                            <div class="message-title">Nội dung liên hệ khách hàng:</div>
                             <div class="message-content">' . nl2br(htmlspecialchars($content)) . '</div>
                         </div>
 
@@ -190,7 +190,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mail->isHTML(true);
                 $mail->Subject = $mailSubject;
                 $mail->Body    = $mailBody;
-                $mail->AltBody = "Khách hàng: $name\nSố điện thoại: $phone\nEmail: $email\nWebsite/Nhu cầu: $displaySubject\nThời gian: $currentTime\nNội dung:\n$content";
+                $mail->AltBody = "Khách hàng: $name\nSố điện thoại: $phone\nEmail: $email\nWebsite: " . ($website ?: 'Không có') . "\nThời gian: $currentTime\nNội dung:\n$content";
                 
                 foreach ($managerEmails as $mgrEmail => $mgrName) {
                     $mail->addAddress($mgrEmail, $mgrName ?: 'Quản Lý Liên Hệ');
@@ -202,7 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 error_log("Lỗi gửi email liên hệ (PHPMailer): " . $mail->ErrorInfo . " | Exception: " . $e->getMessage());
             }
 
-            header("Location: contact.php?success=1");
+            header("Location: " . futa_url('lien-he') . "?success=1");
             exit;
         } else {
             $error = 'Có lỗi xảy ra khi lưu thông tin. Vui lòng thử lại!';
@@ -213,6 +213,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = 'Liên Hệ';
+$seoTitle = 'Liên Hệ Tư Vấn & Báo Giá Quảng Cáo | FUTA Advertising (Hotline 1900 6912)';
+$pageDescription = 'Liên hệ FUTA Advertising để nhận tư vấn và báo giá quảng cáo trên xe khách, xe buýt, trạm dừng chân và màn hình LED toàn quốc. Hotline: 1900 6912 - 218 Đề Thám, TP.HCM.';
+$pageKeywords = 'liên hệ FUTA Advertising, báo giá quảng cáo xe khách Phương Trang, hotline 1900 6912, tư vấn quảng cáo ngoài trời';
+$canonicalPath = 'lien-he';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Liên Hệ', 'url' => 'lien-he']
+];
+$pageSchemas = [
+    [
+        '@type' => 'ContactPage',
+        'name' => 'Liên Hệ FUTA Advertising',
+        'description' => $pageDescription
+    ]
+];
 $pageStyles = ['css/contact.css'];
 $bodyClass = 'contact-page';
 include 'includes/header.php';
@@ -228,7 +243,7 @@ include 'includes/header.php';
     </div>
 
     <div class="map-section">
-        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.5691585731315!2d106.69154027586865!3d10.767650059353896!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f15ff909021%3A0x3db151a2dfeec426!2zMjE4IMSQ4buBIFRow6FtLCBQaMaw4budbmcgUGjhuqFtIE5nxakgTMOjbywgUXXhuq1uIDEsIEjhu5MgQ2jDrSBNaW5oLCBWaeG7h3QgTmFt!5e0!3m2!1svi!2s!4v1756373888967!5m2!1svi!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>    
+        <iframe title="Bản đồ trụ sở FUTA Advertising - 218 Đề Thám, TP. Hồ Chí Minh" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.5691585731315!2d106.69154027586865!3d10.767650059353896!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f15ff909021%3A0x3db151a2dfeec426!2zMjE4IMSQ4buBIFRow6FtLCBQaMaw4budbmcgUGjhuqFtIE5nxakgTMOjbywgUXXhuq1uIDEsIEjhu5MgQ2jDrSBNaW5oLCBWaeG7h3QgTmFt!5e0!3m2!1svi!2s!4v1756373888967!5m2!1svi!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>    
     </div>
 
     <div class="page-container">
@@ -252,9 +267,9 @@ include 'includes/header.php';
                 <div class="info-group">
                     <h4 data-i18n="contact.social_media">Mạng xã hội</h4>
                     <div class="social-iconss">
-                        <a href="#"><i class="bi bi-facebook"></i></a>
-                        <a href="#"><i class="bi bi-chat-dots"></i></a>
-                        <a href="#"><i class="bi bi-messenger"></i></a>
+                        <a href="https://m.me/231050773432578" target="_blank" rel="noopener noreferrer" aria-label="Facebook FUTA Advertising"><i class="bi bi-facebook"></i></a>
+                        <a href="https://www.linkedin.com/company/futa-advertising/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn FUTA Advertising"><i class="bi bi-linkedin"></i></a>
+                        <a href="https://m.me/231050773432578" target="_blank" rel="noopener noreferrer" aria-label="Messenger FUTA Advertising"><i class="bi bi-messenger"></i></a>
                     </div>
                 </div>
 
@@ -268,7 +283,7 @@ include 'includes/header.php';
                     <div class="alert alert-success">Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm nhất có thể.</div>
                 <?php else: ?>
                 <?php if ($error): ?><div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div><?php endif; ?>
-                <form action="#" method="post" autocomplete="off">
+                <form action="lien-he" method="post" autocomplete="off">
                     <div class="form-group">
                         <input type="text" id="name" name="name" placeholder="Tên của bạn *" data-i18n-placeholder="contact.form_name" required value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>">
                     </div>
@@ -279,7 +294,7 @@ include 'includes/header.php';
                         <input type="tel" id="phone" name="phone" placeholder="Điện thoại *" data-i18n-placeholder="contact.form_phone" required value="<?php echo htmlspecialchars($_POST['phone'] ?? ''); ?>">
                     </div>
                     <div class="form-group">
-                        <input type="text" id="subject" name="subject" placeholder="Website" data-i18n-placeholder="contact.form_subject" value="<?php echo htmlspecialchars($_POST['subject'] ?? ''); ?>">
+                        <input type="text" id="website" name="website" placeholder="Website" data-i18n-placeholder="contact.form_subject" value="<?php echo htmlspecialchars($_POST['website'] ?? ''); ?>">
                     </div>
                     <div class="form-group">
                         <textarea id="content" name="content" placeholder="Nội Dung *" data-i18n-placeholder="contact.form_content" required><?php echo htmlspecialchars($_POST['content'] ?? ''); ?></textarea>
@@ -294,7 +309,7 @@ include 'includes/header.php';
 
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="recruitment.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="index.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="tuyen-dung" class="mobile-page-nav-btn prev" aria-label="Tuyển Dụng"><i class="fas fa-chevron-left"></i></a>
+<a href="./" class="mobile-page-nav-btn next" aria-label="Trang Chủ"><i class="fas fa-chevron-right"></i></a>
   
 <?php include 'includes/footer.php'; ?>

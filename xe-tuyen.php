@@ -1,5 +1,25 @@
 <?php 
 $pageTitle = 'Xe Tuyến Liên Tỉnh';
+$seoTitle = 'Quảng Cáo Trên Xe Tuyến Liên Tỉnh Phương Trang Toàn Quốc | FUTA Advertising';
+$pageDescription = 'Quảng cáo bên ngoài và bên trong xe khách liên tỉnh FUTA Bus Lines với hơn 6.500 chuyến/ngày, phủ sóng 34+ tỉnh thành giúp thương hiệu lan tỏa mạnh mẽ 24/7.';
+$pageKeywords = 'quảng cáo xe tuyến liên tỉnh, quảng cáo xe khách Phương Trang, dán quảng cáo xe giường nằm, FUTA Bus Lines advertising';
+$canonicalPath = 'xe-tuyen-lien-tinh';
+$pageImage = 'assets/images/service/Xe tuyến.jpg';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Quảng Cáo Trên Xe', 'url' => 'quang-cao-tren-xe'],
+    ['name' => 'Xe Tuyến Liên Tỉnh', 'url' => 'xe-tuyen-lien-tinh']
+];
+$pageSchemas = [
+    [
+        '@type' => 'Service',
+        'name' => 'Quảng Cáo Trên Xe Tuyến Liên Tỉnh',
+        'serviceType' => 'Intercity Bus Advertising',
+        'provider' => ['@id' => 'https://futaadvertising.vn/#organization'],
+        'areaServed' => ['@type' => 'Country', 'name' => 'Vietnam'],
+        'description' => $pageDescription
+    ]
+];
 $pageStyles = ['css/xe-tuyen.css'];
 include 'includes/header.php'; 
 ?>
@@ -121,7 +141,7 @@ include 'includes/header.php';
 </section>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="ads-car.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="xe-buyt.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="quang-cao-tren-xe" class="mobile-page-nav-btn prev" aria-label="Quảng Cáo Trên Xe"><i class="fas fa-chevron-left"></i></a>
+<a href="xe-buyt-noi-o" class="mobile-page-nav-btn next" aria-label="Xe Buýt Nội Ô"><i class="fas fa-chevron-right"></i></a>
 
 <?php include 'includes/footer.php'; ?>

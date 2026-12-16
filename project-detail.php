@@ -1,9 +1,10 @@
 <?php 
 require_once 'db.php';
+require_once 'includes/seo_helper.php';
 $current_lang = isset($_COOKIE['language']) ? $_COOKIE['language'] : 'vi';
 // Kiểm tra xem ID có được cung cấp và hợp lệ không
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-    header('Location: news.php');
+    header('Location: ' . futa_url('du-an'));
     exit;
 }
 
@@ -18,7 +19,7 @@ $result = $stmt->get_result();
 // Nếu không tìm thấy dự án hoặc dự án bị ẩn -> chuyển thẳng về trang tin tức & dự án luôn
 if ($result->num_rows === 0) {
     $stmt->close();
-    header('Location: news.php');
+    header('Location: ' . futa_url('du-an'));
     exit;
 }
 
@@ -26,7 +27,7 @@ $project = $result->fetch_assoc();
 $stmt->close();
 
 if (!$project) {
-    header('Location: news.php');
+    header('Location: ' . futa_url('du-an'));
     exit;
 }
 
@@ -63,8 +64,39 @@ while($row = $related_projects_result->fetch_assoc()) {
 $related_projects_stmt->close();
 
 
-// Thiết lập tiêu đề trang và file CSS
-$pageTitle = "Dự Án | " . htmlspecialchars($display_title);
+// Thiết lập tiêu đề trang, SEO Meta và Structured Data (Article / Dự án)
+require_once 'includes/seo_helper.php';
+$pageTitle = $display_title;
+$seoTitle = $display_title . ' | Dự Án FUTA Advertising';
+$pageDescription = !empty($display_client)
+    ? $display_title . ' - ' . $display_client . '. ' . $display_description
+    : $display_description;
+$pageKeywords = $display_title . ', dự án FUTA Advertising, quảng cáo Phương Trang, chiến dịch quảng cáo ngoài trời';
+$ogType = 'article';
+$canonicalPath = futa_project_url($project['id'], $display_title);
+$pageImage = !empty($project['preview_image']) ? $project['preview_image'] : 'assets/images/slideshow/TONG-HOP.png';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Dự Án', 'url' => 'du-an'],
+    ['name' => $display_title, 'url' => $canonicalPath]
+];
+$publishedIso = !empty($project['created_at']) ? date('c', strtotime($project['created_at'])) : date('c');
+$pageSchemas = [
+    [
+        '@type' => 'Article',
+        'headline' => $display_title,
+        'description' => futa_clean_meta_text($pageDescription, 160),
+        'image' => [futa_absolute_url($pageImage)],
+        'datePublished' => $publishedIso,
+        'dateModified' => $publishedIso,
+        'author' => ['@id' => FUTA_SITE_URL . '/#organization'],
+        'publisher' => ['@id' => FUTA_SITE_URL . '/#organization'],
+        'mainEntityOfPage' => [
+            '@type' => 'WebPage',
+            '@id' => futa_absolute_url($canonicalPath)
+        ]
+    ]
+];
 $pageStyles = ['css/project-detail.css'];
 include 'includes/header.php'; 
 ?>
@@ -74,8 +106,8 @@ include 'includes/header.php';
         <!-- Breadcrumb -->
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.php" data-i18n="news.breadcrumb_home">Trang chủ</a></li>
-                <li class="breadcrumb-item"><a href="news.php?type=project" data-i18n="news.breadcrumb_project">Dự án</a></li>
+                <li class="breadcrumb-item"><a href="./" data-i18n="news.breadcrumb_home">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="du-an" data-i18n="news.breadcrumb_project">Dự án</a></li>
                 <li class="breadcrumb-item active" aria-current="page"><?php echo htmlspecialchars($display_title); ?></li>
             </ol>
         </nav>
@@ -122,7 +154,7 @@ include 'includes/header.php';
                     <!-- Search Widget -->
                     <div class="sidebar-widget">
                         <h3 class="widget-title" data-i18n="project_detail.search">Tìm kiếm</h3>
-                        <form class="search-form" action="news.php" method="GET">
+                        <form class="search-form" action="tin-tuc" method="GET">
                             <input type="text" name="search" data-i18n-placeholder="news.search_placeholder" placeholder="Nhập từ khóa...">
                             <button type="submit"><i class="fas fa-search"></i></button>
                         </form>
@@ -136,8 +168,8 @@ include 'includes/header.php';
                             <?php foreach($related_projects as $related_project): ?>
                             <?php if (empty($related_project['preview_image'])) continue; // Bỏ qua nếu không có ảnh ?>
                             <li>
-                                <a href="project-detail.php?id=<?php echo $related_project['id']; ?>">
-                                    <img src="<?php echo htmlspecialchars(!empty($related_project['preview_image']) ? $related_project['preview_image'] : 'assets/images/placeholder.png'); ?>" alt="" width="80" height="60" loading="lazy" decoding="async">
+                                <a href="<?php echo htmlspecialchars(futa_project_url($related_project['id'], $related_project['title'])); ?>">
+                                    <img src="<?php echo htmlspecialchars(!empty($related_project['preview_image']) ? $related_project['preview_image'] : 'assets/images/placeholder.png'); ?>" alt="<?php echo htmlspecialchars($related_project['title']); ?>" width="80" height="60" loading="lazy" decoding="async">
                                     <div class="latest-post-info"><span class="latest-post-title"><?php echo htmlspecialchars($related_project['title']); ?></span></div>
                                 </a>
                             </li>
@@ -150,9 +182,9 @@ include 'includes/header.php';
                     <div class="sidebar-widget">
                         <h3 class="widget-title" data-i18n="project_detail.categories">Danh mục</h3>
                         <ul class="category-list">
-                            <li><a href="ads-car.php" data-i18n="nav.ads_car">Quảng cáo trên xe</a></li>
-                            <li><a href="QC-tram-dung.php" data-i18n="nav.ads_station">Quảng cáo trạm dừng</a></li>
-                            <li><a href="QC-ky-thuat-so.php" data-i18n="nav.ads_digital">Quảng cáo kỹ thuật số</a></li>
+                            <li><a href="quang-cao-tren-xe" data-i18n="nav.ads_car">Quảng cáo trên xe</a></li>
+                            <li><a href="quang-cao-tram-dung" data-i18n="nav.ads_station">Quảng cáo trạm dừng</a></li>
+                            <li><a href="quang-cao-ky-thuat-so" data-i18n="nav.ads_digital">Quảng cáo kỹ thuật số</a></li>
                         </ul>
                     </div>
                 </aside>

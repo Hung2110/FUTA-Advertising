@@ -96,9 +96,24 @@ $status_text = ['new' => 'Chưa tư vấn', 'replied' => 'Đã tư vấn'];
                     <li class="list-group-item"><strong>Họ và tên:</strong> <span class="value"><?php echo htmlspecialchars($contact['name']); ?></span></li>
                     <li class="list-group-item"><strong>Email:</strong> <span class="value"><a href="mailto:<?php echo htmlspecialchars($contact['email']); ?>"><?php echo htmlspecialchars($contact['email']); ?></a></span></li>
                     <li class="list-group-item"><strong>Số điện thoại:</strong> <span class="value"><a href="tel:<?php echo htmlspecialchars($contact['phone']); ?>"><?php echo htmlspecialchars($contact['phone']); ?></a></span></li>
-                    <li class="list-group-item"><strong>Chủ đề:</strong> <span class="value"><?php echo htmlspecialchars($contact['subject'] ?: 'Không có chủ đề'); ?></span></li>
                     <li class="list-group-item"><strong>Ngày gửi:</strong> <span class="value"><?php echo date('d/m/Y H:i', strtotime($contact['created_at'])); ?></span></li>
-                    <li class="list-group-item"><strong>Trạng thái:</strong> <span class="value"><span class="badge bg-<?php echo $status_colors[$contact['status'] ?? 'new'] ?? 'secondary'; ?>"><?php echo $status_text[$contact['status'] ?? 'new'] ?? ucfirst($contact['status'] ?? 'new'); ?></span></span></li>
+                    <li class="list-group-item">
+                        <strong>Website:</strong> 
+                        <span class="value">
+                            <?php if (!empty($contact['subject'])): 
+                                $webUrl = $contact['subject'];
+                                if (!preg_match('/^https?:\/\//i', $webUrl)) {
+                                    $webUrl = 'https://' . $webUrl;
+                                }
+                            ?>
+                                <a href="<?php echo htmlspecialchars($webUrl); ?>" target="_blank" class="text-primary text-decoration-none">
+                                    <i class="fas fa-globe me-1"></i><?php echo htmlspecialchars($contact['subject']); ?> <i class="fas fa-external-link-alt fa-xs ms-1 opacity-75"></i>
+                                </a>
+                            <?php else: ?>
+                                <span class="text-muted">Không có</span>
+                            <?php endif; ?>
+                        </span>
+                    </li>
                     <li class="list-group-item">
                         <strong>Trạng thái:</strong> 
                         <span class="value">
@@ -112,7 +127,7 @@ $status_text = ['new' => 'Chưa tư vấn', 'replied' => 'Đã tư vấn'];
                             </form>
                         </span>
                     </li>
-                    <li class="list-group-item d-block"><strong>Nội dung tin nhắn:</strong> <div class="value mt-2 message-box"><?php echo nl2br(htmlspecialchars($contact['message'])); ?></div></li>
+                    <li class="list-group-item d-block"><strong>Nội dung:</strong> <div class="value mt-2 message-box"><?php echo nl2br(htmlspecialchars($contact['message'])); ?></div></li>
                 </ul>
             </div>
         </div>

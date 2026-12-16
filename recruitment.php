@@ -1,5 +1,13 @@
 <?php
 $pageTitle = 'Tuyển Dụng';
+$seoTitle = 'Tuyển Dụng FUTA Advertising - Cơ Hội Nghề Nghiệp Tại Quảng Cáo Phương Trang';
+$pageDescription = 'Cơ hội việc làm hấp dẫn tại Công ty CP Quảng cáo FUTA Phương Trang (FUTA Advertising): Kinh doanh, Thiết kế, Content Marketing, Giám sát thi công. Ứng tuyển trực tuyến ngay!';
+$pageKeywords = 'tuyển dụng FUTA Advertising, việc làm Quảng Cáo Phương Trang, tuyển dụng nhân viên kinh doanh quảng cáo, việc làm marketing TP.HCM';
+$canonicalPath = 'tuyen-dung';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Tuyển Dụng', 'url' => 'tuyen-dung']
+];
 $pageStyles = ['css/recruitment.css'];
 $bodyClass = 'recruitment-page';
 include 'includes/header.php';
@@ -60,6 +68,7 @@ if ($result && $result->num_rows > 0) {
         
         $clean_excerpt = trim(strip_tags($desc_text));
         $row['excerpt'] = empty($clean_excerpt) ? trim(strip_tags($row['description'])) : $clean_excerpt;
+        $row['detail_url'] = futa_job_url($row['id'], $row['title'] ?? '');
         
         $recruitment_posts[] = $row;
     }
@@ -170,7 +179,7 @@ if ($result && $result->num_rows > 0) {
 <script src="js/recruitment.js"></script>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="news.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="contact.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="tin-tuc" class="mobile-page-nav-btn prev" aria-label="Tin Tức"><i class="fas fa-chevron-left"></i></a>
+<a href="lien-he" class="mobile-page-nav-btn next" aria-label="Liên Hệ"><i class="fas fa-chevron-right"></i></a>
 
 <?php include 'includes/footer.php'; ?>

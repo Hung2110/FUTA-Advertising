@@ -59,7 +59,7 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
     <div class="main-content">
         <div class="page-header">
             <div class="page-header-title">
-                <h1><i class="fas fa-envelope text-primary me-2"></i><span class="title-text">Tin Nhắn Liên Hệ</span></h1>
+                <h1><i class="fas fa-envelope text-primary me-2"></i><span class="title-text">Quản Lý Liên Hệ</span></h1>
                 <p class="mb-0 text-muted">Quản lý và phản hồi các yêu cầu tư vấn quảng cáo từ khách hàng.</p>
             </div>
         </div>
@@ -85,7 +85,7 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
                 </a>
             </div>
             <div class="text-muted small filter-count-info">
-                <i class="fas fa-envelope me-1 text-primary"></i> Tổng số: <strong><?php echo (int)($counts['total'] ?? 0); ?></strong> tin nhắn
+                <i class="fas fa-envelope me-1 text-primary"></i> Tổng số: <strong><?php echo (int)($counts['total'] ?? 0); ?></strong> liên hệ
             </div>
         </div>
 
@@ -99,8 +99,8 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
                                 <th class="col-name"><i class="far fa-user me-1 text-muted"></i>Họ tên</th>
                                 <th class="col-email"><i class="far fa-envelope me-1 text-muted"></i>Email</th>
                                 <th class="col-phone"><i class="fas fa-phone me-1 text-muted"></i>Điện thoại</th>
-                                <th class="col-subject"><i class="fas fa-heading me-1 text-muted"></i>Chủ đề</th>
-                                <th class="col-message"><i class="fas fa-comment-dots me-1 text-muted"></i>Tin nhắn</th>
+                                <th class="col-website"><i class="fas fa-globe me-1 text-muted"></i>Website</th>
+                                <th class="col-message"><i class="fas fa-align-left me-1 text-muted"></i>Nội dung</th>
                                 <th class="col-date text-center"><i class="far fa-calendar-alt me-1 text-muted"></i>Ngày gửi</th>
                                 <th class="col-status text-center"><i class="fas fa-toggle-on me-1 text-muted"></i>Trạng thái</th>
                                 <th class="col-actions text-end pe-3"><i class="fas fa-cog me-1 text-muted"></i>Thao tác</th>
@@ -126,12 +126,21 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
                                                 <i class="fas fa-phone me-1 text-muted small"></i><?php echo htmlspecialchars($contact['phone']); ?>
                                             </a>
                                         </td>
-                                        <td data-label="Chủ đề">
-                                            <div class="contact-subject text-truncate" title="<?php echo htmlspecialchars($contact['subject'] ?? ''); ?>">
-                                                <?php echo htmlspecialchars($contact['subject'] ?: 'Không có chủ đề'); ?>
-                                            </div>
+                                        <td data-label="Website">
+                                            <?php if (!empty($contact['subject'])): 
+                                                $webUrl = $contact['subject'];
+                                                if (!preg_match('/^https?:\/\//i', $webUrl)) {
+                                                    $webUrl = 'https://' . $webUrl;
+                                                }
+                                            ?>
+                                                <a href="<?php echo htmlspecialchars($webUrl); ?>" target="_blank" class="contact-website text-decoration-none" title="<?php echo htmlspecialchars($contact['subject']); ?>">
+                                                    <i class="fas fa-globe me-1 text-muted small"></i><?php echo htmlspecialchars($contact['subject']); ?>
+                                                </a>
+                                            <?php else: ?>
+                                                <span class="text-muted small">--</span>
+                                            <?php endif; ?>
                                         </td>
-                                        <td data-label="Tin nhắn">
+                                        <td data-label="Nội dung">
                                             <div class="contact-message-snippet text-expandable" title="Bấm để xem đầy đủ: <?php echo htmlspecialchars($contact['message']); ?>">
                                                 <?php echo htmlspecialchars($contact['message']); ?>
                                             </div>
@@ -157,7 +166,7 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
                                         </td>
                                         <td data-label="Thao tác" class="text-end pe-3">
                                             <div class="d-inline-flex align-items-center justify-content-end gap-1">
-                                                <a href="view_contact.php?id=<?php echo $contact['id']; ?>" class="action-btn btn-view" title="Xem chi tiết tin nhắn">
+                                                <a href="view_contact.php?id=<?php echo $contact['id']; ?>" class="action-btn btn-view" title="Xem chi tiết liên hệ">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
                                             </div>
@@ -169,8 +178,8 @@ $counts = $counts_res ? $counts_res->fetch_assoc() : ['total' => 0, 'count_new' 
                                     <td colspan="9" class="p-0 border-0">
                                         <div class="empty-state-box">
                                             <div class="empty-icon"><i class="fas fa-envelope-open-text"></i></div>
-                                            <div class="empty-title">Chưa có tin nhắn liên hệ nào</div>
-                                            <div class="empty-desc"><?php echo $filter !== 'all' ? 'Không tìm thấy tin nhắn phù hợp với bộ lọc hiện tại.' : 'Các tin nhắn hoặc yêu cầu tư vấn từ khách hàng sẽ hiển thị tại đây.'; ?></div>
+                                            <div class="empty-title">Chưa có liên hệ nào</div>
+                                            <div class="empty-desc"><?php echo $filter !== 'all' ? 'Không tìm thấy liên hệ phù hợp với bộ lọc hiện tại.' : 'Các yêu cầu liên hệ hoặc tư vấn từ khách hàng sẽ hiển thị tại đây.'; ?></div>
                                         </div>
                                     </td>
                                 </tr>

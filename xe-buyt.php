@@ -1,14 +1,33 @@
 <?php 
 $pageTitle = 'Xe Buýt Nội Ô';
+$seoTitle = 'Quảng Cáo Trên Xe Buýt Nội Ô - FUTA City Bus | FUTA Advertising';
+$pageDescription = 'Giải pháp quảng cáo ngoài thân xe, dán sau ghế, tay cầm bên trong xe buýt nội ô FUTA City Bus. Lộ trình trung tâm đông đúc, tần suất lặp lại cao, tăng nhận diện vượt trội.';
+$pageKeywords = 'quảng cáo xe buýt nội ô, quảng cáo xe buýt Phương Trang, dán decal xe buýt, quảng cáo tay cầm xe buýt, FUTA City Bus';
+$canonicalPath = 'xe-buyt-noi-o';
+$pageImage = 'assets/images/service/Xe buýt.jpg';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Quảng Cáo Trên Xe', 'url' => 'quang-cao-tren-xe'],
+    ['name' => 'Xe Buýt Nội Ô', 'url' => 'xe-buyt-noi-o']
+];
+$pageSchemas = [
+    [
+        '@type' => 'Service',
+        'name' => 'Quảng Cáo Trên Xe Buýt Nội Ô',
+        'serviceType' => 'City Bus Advertising',
+        'provider' => ['@id' => 'https://futaadvertising.vn/#organization'],
+        'areaServed' => ['@type' => 'Country', 'name' => 'Vietnam'],
+        'description' => $pageDescription
+    ]
+];
 $pageStyles = ['css/xe-buyt.css'];
 include 'includes/header.php'; 
 ?>
 <section class="img-section">
     <img src="assets/images/slideshow/QC_Xe.png"
-         alt="Quảng Cáo Trên Xe"
+         alt="Quảng Cáo Trên Xe Buýt Nội Ô FUTA Advertising"
          class="img-background"
          width="1920" height="600" fetchpriority="high" decoding="async">
-</section>
 </section>
 <section class="adsbus-intro-section">
   <div class="adsbus-intro-container">
@@ -30,7 +49,7 @@ include 'includes/header.php';
         <li data-i18n="xe_buyt.intro_feat2">Tiếp cận đa dạng đối tượng khách hàng hàng ngày.</li>
         <li data-i18n="xe_buyt.intro_feat3">Tạo sự lặp lại và ghi nhớ mạnh mẽ thương hiệu.</li>
       </ul>
-      <a href="#contact" class="adsbus-intro-cta" data-i18n="xe_buyt.contact_btn">Liên hệ tư vấn ngay</a>
+      <a href="lien-he" class="adsbus-intro-cta" data-i18n="xe_buyt.contact_btn">Liên hệ tư vấn ngay</a>
     </div>
     <div class="adsbus-intro-image">
       <img src="assets/images/service/Xe buýt.jpg" alt="Quảng cáo xe buýt nội ô" width="600" height="400" decoding="async">
@@ -91,7 +110,7 @@ include 'includes/header.php';
 </section>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="xe-tuyen.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="xe-trung-chuyen.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="xe-tuyen-lien-tinh" class="mobile-page-nav-btn prev" aria-label="Xe Tuyến Liên Tỉnh"><i class="fas fa-chevron-left"></i></a>
+<a href="xe-trung-chuyen" class="mobile-page-nav-btn next" aria-label="Xe Trung Chuyển"><i class="fas fa-chevron-right"></i></a>
 
 <?php include 'includes/footer.php'; ?>

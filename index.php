@@ -1,10 +1,17 @@
 <?php
-// Bật hiển thị lỗi PHP để debug (nên xóa đi khi chạy thực tế)
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+// Chỉ bật hiển thị lỗi khi chạy trên môi trường local để tránh lộ lỗi trên production
+if (in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
+    error_reporting(E_ALL);
+}
 
 $pageTitle = 'Trang Chủ';
+$seoTitle = 'FUTA Advertising - Quảng Cáo Ngoài Trời, Xe Khách, Trạm Dừng & Kỹ Thuật Số Toàn Quốc';
+$pageDescription = 'FUTA Advertising (Công ty CP Quảng cáo FUTA Phương Trang) - Đơn vị độc quyền quảng cáo trên hơn 3.000 xe khách, xe buýt, trạm dừng chân và màn hình LED phủ sóng toàn quốc.';
+$pageKeywords = 'FUTA Advertising, FUTA ADS, quảng cáo Phương Trang, quảng cáo trên xe khách, quảng cáo xe buýt, quảng cáo trạm dừng, màn hình LED, quảng cáo kỹ thuật số, quảng cáo ngoài trời toàn quốc';
+$canonicalPath = '/';
+$pageImage = 'assets/images/slideshow/TONG-HOP.png';
 $pageStyles = ['css/home.css'];
 require_once 'db.php'; // Đảm bảo đã kết nối CSDL
 include 'includes/header.php';
@@ -72,7 +79,7 @@ if ($carousel_slides_query) {
 $services_catalog = [
     'car' => [
         'id' => 2,
-        'link' => 'ads-car.php',
+        'link' => 'quang-cao-tren-xe',
         'title' => 'QUẢNG CÁO TRÊN XE',
         'i18n' => 'home.service1',
         'default_image' => 'assets/images/slideshow/QC_XE.jpg',
@@ -81,7 +88,7 @@ $services_catalog = [
     ],
     'station' => [
         'id' => 3,
-        'link' => 'QC-tram-dung.php',
+        'link' => 'quang-cao-tram-dung',
         'title' => 'QUẢNG CÁO TRẠM DỪNG',
         'i18n' => 'home.service2',
         'default_image' => 'assets/images/slideshow/QC-TD.jpg',
@@ -90,7 +97,7 @@ $services_catalog = [
     ],
     'digital' => [
         'id' => 4,
-        'link' => 'QC-ky-thuat-so.php',
+        'link' => 'quang-cao-ky-thuat-so',
         'title' => 'QUẢNG CÁO KỸ THUẬT SỐ',
         'i18n' => 'home.service3',
         'default_image' => 'assets/images/slideshow/QC-KTS.jpg',
@@ -211,31 +218,31 @@ usort($grid_services, function($a, $b) {
                 if (empty($slide_link)) {
                     $s_id = (int)($slide['id'] ?? 0);
                     $s_path = strtolower($slide['image_path'] ?? '');
-                    if ($s_id === 2 || strpos($s_path, 'xe') !== false) $slide_link = 'ads-car.php';
-                    elseif ($s_id === 3 || strpos($s_path, 'td') !== false || strpos($s_path, 'tram') !== false) $slide_link = 'QC-tram-dung.php';
-                    elseif ($s_id === 4 || strpos($s_path, 'kts') !== false || strpos($s_path, 'digital') !== false) $slide_link = 'QC-ky-thuat-so.php';
-                    else $slide_link = '#';
+                    if ($s_id === 2 || strpos($s_path, 'xe') !== false) $slide_link = 'quang-cao-tren-xe';
+                    elseif ($s_id === 3 || strpos($s_path, 'td') !== false || strpos($s_path, 'tram') !== false) $slide_link = 'quang-cao-tram-dung';
+                    elseif ($s_id === 4 || strpos($s_path, 'kts') !== false || strpos($s_path, 'digital') !== false) $slide_link = 'quang-cao-ky-thuat-so';
+                    else $slide_link = 'javascript:void(0)';
                 }
             ?>
-                <div class="carousel-item <?php echo $index === 0 ? 'active' : ''; ?>" alt="">
-                    <a href="<?php echo htmlspecialchars($slide_link); ?>" <?php if(strpos($slide_link, 'http') === 0) echo 'target="_blank"'; ?>>
-                        <img src="<?php echo htmlspecialchars($slide['image_path']); ?>" class="d-block w-100" alt="<?php echo htmlspecialchars($slide['title'] ?? 'Carousel Slide'); ?>" width="1920" height="1080" <?php echo $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'; ?> decoding="async">
+                <div class="carousel-item <?php echo $index === 0 ? 'active' : ''; ?>">
+                    <a href="<?php echo htmlspecialchars($slide_link); ?>" <?php if(strpos($slide_link, 'http') === 0) echo 'target="_blank" rel="noopener noreferrer"'; ?>>
+                        <img src="<?php echo htmlspecialchars($slide['image_path']); ?>" class="d-block w-100" alt="<?php echo htmlspecialchars($slide['title'] ?? 'FUTA Advertising - Quảng cáo ngoài trời toàn quốc'); ?>" width="1920" height="1080" <?php echo $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'; ?> decoding="async">
                     </a>
                 </div>
             <?php endforeach; ?>
         <?php else: // Nếu không, hiển thị các slide mặc định ?>
             <!-- Slides mặc định nếu không có dữ liệu trong CSDL -->
             <div class="carousel-item active">
-                <img src="assets/images/slideshow/TONG-HOP.png" class="d-block w-100" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
+                <img src="assets/images/slideshow/TONG-HOP.png" class="d-block w-100" alt="FUTA Advertising - Giải pháp quảng cáo tổng thể 360 trên toàn quốc" width="1920" height="1080" fetchpriority="high" decoding="async">
             </div>
             <div class="carousel-item">
-                <img src="assets/images/slideshow/QC_XE.png" class="d-block w-100" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+                <img src="assets/images/slideshow/QC_XE.png" class="d-block w-100" alt="Quảng cáo trên xe khách, xe buýt và xe trung chuyển Phương Trang" width="1920" height="1080" loading="lazy" decoding="async">
             </div>
             <div class="carousel-item">
-                <img src="assets/images/slideshow/QC-TD.png" class="d-block w-100" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+                <img src="assets/images/slideshow/QC-TD.png" class="d-block w-100" alt="Quảng cáo Pano, Billboard, Light Box tại trạm dừng chân Phương Trang" width="1920" height="1080" loading="lazy" decoding="async">
             </div>
             <div class="carousel-item">
-                <img src="assets/images/slideshow/QC-KTS.png" class="d-block w-100" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+                <img src="assets/images/slideshow/QC-KTS.png" class="d-block w-100" alt="Quảng cáo kỹ thuật số màn hình LED, LCD và Wifi Marketing FUTA" width="1920" height="1080" loading="lazy" decoding="async">
             </div>
         <?php endif; ?>
             <!-- Navigation buttons -->
@@ -292,23 +299,23 @@ usort($grid_services, function($a, $b) {
     </div>
         <div class="features-grid">
             <div class="feature-item">
-                <img src="assets/images/icon/customer.png" alt="" width="60" height="60" loading="lazy" decoding="async">
+                <img src="assets/images/icon/customer.png" alt="Tiếp cận khách hàng mục tiêu" width="60" height="60" loading="lazy" decoding="async">
                 <p data-i18n="home.feature1">Tiếp cận khách hàng mục tiêu</p>
             </div>
             <div class="feature-item">
-                <img src="assets/images/icon/shared-vision.png" alt="" width="60" height="60" loading="lazy" decoding="async">
+                <img src="assets/images/icon/shared-vision.png" alt="Tâm điểm ánh nhìn" width="60" height="60" loading="lazy" decoding="async">
                 <p data-i18n="home.feature2">Tầm điểm ánh nhìn</p>
             </div>
             <div class="feature-item">
-                <img src="assets/images/icon/medal.png" alt="" width="60" height="60" loading="lazy" decoding="async">
+                <img src="assets/images/icon/medal.png" alt="Chuyên nghiệp chất lượng" width="60" height="60" loading="lazy" decoding="async">
                 <p data-i18n="home.feature3">Chuyên nghiệp chất lượng</p>
             </div>
             <div class="feature-item">
-                <img src="assets/images/icon/cash-flow.png" alt="" width="60" height="60" loading="lazy" decoding="async">
+                <img src="assets/images/icon/cash-flow.png" alt="Chi phí hợp lý" width="60" height="60" loading="lazy" decoding="async">
                 <p data-i18n="home.feature4">Chi phí hợp lý</p>
             </div>
             <div class="feature-item">
-                <img src="assets/images/icon/action.png" alt="" width="60" height="60" loading="lazy" decoding="async">
+                <img src="assets/images/icon/action.png" alt="Đa dạng dịch vụ quảng cáo" width="60" height="60" loading="lazy" decoding="async">
                 <p data-i18n="home.feature5">Đa dạng dịch vụ</p>
             </div>
         </div>
@@ -319,8 +326,8 @@ usort($grid_services, function($a, $b) {
   <div class="service-header">
     <h1 class="service-title" data-i18n="home.services_title">DỊCH VỤ CỦA CHÚNG TÔI</h1>
     <p class="service-description" data-i18n="home.services_desc">
-      Chúng tôi mang đến một <b class="highlight">chiến lược 360 toàn diện</b>, kết nối tất cả các kênh truyền thông để tối ưu hiệu quả.<br>
-      Với hệ thống các tuyến xe <b class="highlight">phủ sóng 34 tỉnh thành</b>, chúng tôi sẽ đưa thương hiệu của bạn tiếp cận mọi khu vực địa lý.
+      <span class="desc-line">Chúng tôi mang đến một <b class="highlight">chiến lược 360 toàn diện</b>, kết nối tất cả các kênh truyền thông để tối ưu hiệu quả.</span>
+      <span class="desc-line">Với hệ thống các tuyến xe <b class="highlight">phủ sóng 34 tỉnh thành</b>, chúng tôi sẽ đưa thương hiệu của bạn tiếp cận mọi khu vực địa lý.</span>
     </p>
   </div>
 
@@ -353,8 +360,8 @@ usort($grid_services, function($a, $b) {
                     // Nhân bản mảng để đảm bảo luôn đủ độ dài cuộn xoay vòng trên mọi màn hình
                     foreach (array_merge($latest_items, $latest_items) as $item): 
                         $detail_url = ($item['item_type'] === 'post') 
-                            ? "news_single.php?slug=" . htmlspecialchars($item['slug'])
-                            : "project-detail.php?id=" . htmlspecialchars($item['id']);
+                            ? futa_post_url($item['slug'])
+                            : futa_project_url($item['id'], $item['title']);
                         if (empty($item['image'])) continue; // Bỏ qua nếu không có ảnh
                     ?>
                     <div class="news-slide" 
@@ -367,7 +374,7 @@ usort($grid_services, function($a, $b) {
                             <div class="news-card">
                                 <?php if (!empty($item['image'])): ?>
                                     <div class="news-card-img-wrapper">
-                                        <img src="<?= htmlspecialchars($item['image']); ?>" alt="" width="350" height="220" loading="lazy" decoding="async">
+                                        <img src="<?= htmlspecialchars($item['image']); ?>" alt="<?= htmlspecialchars($item['title']); ?>" width="350" height="220" loading="lazy" decoding="async">
                                     </div>
                                 <?php endif; ?>
 
@@ -434,22 +441,22 @@ usort($grid_services, function($a, $b) {
         </div>
         <div class="partners-logos-wrapper">
         <div class="partners-logos">
-            <div class="partner-logo"><img src="assets/images/client/KIMLONG.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/tienphong.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/SHB.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/uniben.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/samsung.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/hoaphat.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/tâmnh.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/cholimex.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/vnpay.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/daikin.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/TE.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/bvmsg.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/acecook.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/momo.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/cellphones.jpg" alt="" width="160" height="80" loading="lazy" decoding="async"></div>
-            <div class="partner-logo"><img src="assets/images/client/DULUX.png" alt="" width="160" height="80" loading="lazy" decoding="async"></div>         
+            <div class="partner-logo"><img src="assets/images/client/KIMLONG.png" alt="Đối tác Kim Long Motor" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/tienphong.png" alt="Đối tác Nhựa Tiền Phong" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/SHB.png" alt="Đối tác Ngân hàng SHB" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/uniben.png" alt="Đối tác Uniben" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/samsung.png" alt="Đối tác Samsung" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/hoaphat.png" alt="Đối tác Tập đoàn Hòa Phát" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/tâmnh.png" alt="Đối tác Bệnh viện Đa khoa Tâm Anh" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/cholimex.png" alt="Đối tác Cholimex Food" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/vnpay.png" alt="Đối tác VNPAY" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/daikin.png" alt="Đối tác Daikin" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/TE.png" alt="Đối tác TE" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/bvmsg.png" alt="Đối tác Bệnh viện Mắt Sài Gòn" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/acecook.png" alt="Đối tác Acecook Việt Nam" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/momo.png" alt="Đối tác Ví MoMo" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/cellphones.jpg" alt="Đối tác CellphoneS" width="160" height="80" loading="lazy" decoding="async"></div>
+            <div class="partner-logo"><img src="assets/images/client/DULUX.png" alt="Đối tác Sơn Dulux" width="160" height="80" loading="lazy" decoding="async"></div>         
         </div>
         </div>
 </section>
@@ -459,35 +466,35 @@ usort($grid_services, function($a, $b) {
       <div class="banner-content">
         <p class="sub-title" data-i18n="home.banner_subtitle">HÃY ĐỂ CHÚNG TÔI KIẾN TẠO</p>
         <h2 class="main-title" data-i18n="home.banner_title">CHIẾN DỊCH TRUYỀN THÔNG CỦA BẠN</h2>
-        <a href="contact.php" class="btn-register" data-i18n="home.banner_btn">ĐĂNG KÝ TƯ VẤN</a>
+        <a href="lien-he" class="btn-register" data-i18n="home.banner_btn">ĐĂNG KÝ TƯ VẤN</a>
       </div>
     </div>
     <!-- Logo Section -->
     <div class="logo-section">
-  <a href="https://futabus.vn" target="_blank">
-    <img src="assets/images/logo/BusLines.png" alt="" width="300" height="150" loading="lazy" decoding="async">
+  <a href="https://futabus.vn" target="_blank" rel="noopener noreferrer" aria-label="FUTA Bus Lines">
+    <img src="assets/images/logo/BusLines.png" alt="FUTA Bus Lines" width="300" height="150" loading="lazy" decoding="async">
   </a>
-  <a href="https://futacitybus.vn/" target="_blank">
-    <img src="assets/images/logo/CityBus.png" alt="" width="300" height="150" loading="lazy" decoding="async">
+  <a href="https://futacitybus.vn/" target="_blank" rel="noopener noreferrer" aria-label="FUTA City Bus">
+    <img src="assets/images/logo/CityBus.png" alt="FUTA City Bus" width="300" height="150" loading="lazy" decoding="async">
   </a>
-  <a href="https://futaexpress.vn" target="_blank">
-    <img src="assets/images/logo/Express.png" alt="" width="300" height="150" loading="lazy" decoding="async">
+  <a href="https://futaexpress.vn" target="_blank" rel="noopener noreferrer" aria-label="FUTA Express">
+    <img src="assets/images/logo/Express.png" alt="FUTA Express" width="300" height="150" loading="lazy" decoding="async">
   </a>
-  <a >
-    <img src="assets/images/logo/Advertising.png" alt="" width="300" height="150" loading="lazy" decoding="async">
+  <a href="./" aria-label="FUTA Advertising">
+    <img src="assets/images/logo/Advertising.png" alt="FUTA Advertising" width="300" height="150" loading="lazy" decoding="async">
   </a>
-  <a href="https://futaland.vn" target="_blank">
-    <img src="assets/images/logo/Land.png" alt="" width="300" height="150" loading="lazy" decoding="async">
+  <a href="https://futaland.vn" target="_blank" rel="noopener noreferrer" aria-label="FUTA Land">
+    <img src="assets/images/logo/Land.png" alt="FUTA Land" width="300" height="150" loading="lazy" decoding="async">
   </a>
-   <a >
-    <img src="assets/images/logo/RestStop.png" alt="" width="300" height="150" loading="lazy" decoding="async">
+   <a href="quang-cao-tram-dung" aria-label="FUTA Rest Stop - Trạm dừng chân">
+    <img src="assets/images/logo/RestStop.png" alt="FUTA Rest Stop" width="300" height="150" loading="lazy" decoding="async">
   </a>
     </div>
 </section>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="contact.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="about.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="lien-he" class="mobile-page-nav-btn prev" aria-label="Trang Liên Hệ"><i class="fas fa-chevron-left"></i></a>
+<a href="gioi-thieu" class="mobile-page-nav-btn next" aria-label="Trang Giới Thiệu"><i class="fas fa-chevron-right"></i></a>
 
 <script src="js/home.js"></script>
 <?php include 'includes/footer.php'; ?>

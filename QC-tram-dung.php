@@ -1,12 +1,31 @@
 <?php 
 $pageTitle = 'Quảng Cáo Trạm Dừng';
+$seoTitle = 'Quảng Cáo Trạm Dừng Chân - Pano, Billboard, Light Box | FUTA Advertising';
+$pageDescription = 'Hệ thống quảng cáo Pano, Billboard, Light Box, Standee tại chuỗi trạm dừng chân và bến xe Phương Trang trên toàn quốc, tiếp cận hàng triệu lượt hành khách mỗi tháng.';
+$pageKeywords = 'quảng cáo trạm dừng chân, pano quảng cáo, billboard ngoài trời, hộp đèn lightbox, standee trạm dừng, quảng cáo bến xe Phương Trang, FUTA Advertising';
+$canonicalPath = 'quang-cao-tram-dung';
+$pageImage = 'assets/images/slideshow/QC-TD.jpg';
+$pageStyles = ['css/QC-TD.css'];
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Quảng Cáo Trạm Dừng', 'url' => 'quang-cao-tram-dung']
+];
+$pageSchemas = [
+    [
+        '@type' => 'Service',
+        'name' => 'Quảng Cáo Trạm Dừng Chân',
+        'serviceType' => 'Out-of-Home Rest Stop Advertising',
+        'provider' => ['@id' => 'https://futaadvertising.vn/#organization'],
+        'areaServed' => ['@type' => 'Country', 'name' => 'Vietnam'],
+        'description' => $pageDescription
+    ]
+];
 include 'includes/header.php'; 
 ?>
-<link rel="stylesheet" href="css/QC-TD.css">
 <section class="img-section">
-    <img src="assets/images/slideshow/QC-TD.jpg" alt="Quảng Cáo Trạm Dừng Chân" class="img-background" width="1920" height="600" fetchpriority="high" decoding="async">
+    <img src="assets/images/slideshow/QC-TD.jpg" alt="Quảng Cáo Trạm Dừng Chân FUTA Advertising" class="img-background" width="1920" height="600" fetchpriority="high" decoding="async">
 </section>
-<section class="map-box-section">`
+<section class="map-box-section">
   <div class="map-box">
     <h2 data-i18n="qc_tram_dung.map_title">Hệ Thống Trạm Dừng Chân </h2>
     <div class="map-stopstation">
@@ -400,7 +419,7 @@ include 'includes/header.php';
         <p data-i18n="qc_tram_dung.billboard_desc">
          Billboard là hình thức quảng cáo ngoài trời nổi bật, có khả năng thu hút sự chú ý mạnh mẽ nhờ kích thước lớn, hình ảnh bắt mắt và vị trí đặt tại các tuyến đường trọng điểm.
         </p>
-        <a href="contact.php" class="btn" data-i18n="qc_tram_dung.contact_btn">LIÊN HỆ NGAY →</a>
+        <a href="lien-he" class="btn" data-i18n="qc_tram_dung.contact_btn">LIÊN HỆ NGAY →</a>
       </div>
     </div>
   </div>
@@ -413,7 +432,7 @@ include 'includes/header.php';
         <p data-i18n="qc_tram_dung.pano_desc">
          Pano là hình thức quảng cáo ngoài trời có kích thước lớn, thường được đặt ở các vị trí đông người qua lại như trục đường chính, khu dân cư, trung tâm thương mại… giúp thương hiệu tiếp cận khách hàng hiệu quả.
         </p>
-        <a href="contact.php" class="btn" data-i18n="qc_tram_dung.contact_btn">LIÊN HỆ NGAY →</a>
+        <a href="lien-he" class="btn" data-i18n="qc_tram_dung.contact_btn">LIÊN HỆ NGAY →</a>
       </div>
     </div>
   </div>
@@ -426,14 +445,14 @@ include 'includes/header.php';
         <p data-i18n="qc_tram_dung.lightbox_desc">
          Light Box (hộp đèn quảng cáo) là hình thức quảng cáo nổi bật nhờ hiệu ứng ánh sáng, thường đặt tại trung tâm thương mại, sân bay, bến xe hoặc các khu vực công cộng đông người qua lại.
         </p>
-       <a href="contact.php" class="btn" data-i18n="qc_tram_dung.contact_btn">LIÊN HỆ NGAY →</a>
+       <a href="lien-he" class="btn" data-i18n="qc_tram_dung.contact_btn">LIÊN HỆ NGAY →</a>
       </div>
     </div>
   </div>
 </section>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="xe-trung-chuyen.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="QC-ky-thuat-so.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="xe-trung-chuyen" class="mobile-page-nav-btn prev" aria-label="Xe Trung Chuyển"><i class="fas fa-chevron-left"></i></a>
+<a href="quang-cao-ky-thuat-so" class="mobile-page-nav-btn next" aria-label="Quảng Cáo Kỹ Thuật Số"><i class="fas fa-chevron-right"></i></a>
 
 <?php include 'includes/footer.php'; ?>

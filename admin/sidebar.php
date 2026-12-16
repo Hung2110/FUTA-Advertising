@@ -1540,7 +1540,7 @@ $display_role_str = !empty($display_roles) ? implode(', ', $display_roles) : 'Ch
         <?php if (in_array('admin', $user_roles)): ?>
         <li><a href="activity_logs.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'activity_logs.php' ? 'active' : ''; ?>"><i class="fas fa-history"></i> Nhật Ký Hoạt Động</a></li>
         <?php endif; ?>
- 
+
     </ul>
 </div>
 

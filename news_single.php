@@ -1,12 +1,13 @@
 <?php 
 require_once 'db.php';
+require_once 'includes/seo_helper.php';
 $current_lang = isset($_COOKIE['language']) ? $_COOKIE['language'] : 'vi';
 $slug = isset($_GET['slug']) ? trim($_GET['slug']) : '';
 $id = isset($_GET['id']) && is_numeric($_GET['id']) ? intval($_GET['id']) : 0;
 
 // Nếu không có slug hoặc id, chuyển thẳng về trang tin tức & dự án
 if (empty($slug) && $id <= 0) {
-    header('Location: news.php');
+    header('Location: ' . futa_url('tin-tuc'));
     exit;
 }
 
@@ -24,7 +25,7 @@ $result = $stmt->get_result();
 // Nếu không tìm thấy bài viết hoặc bài viết bị ẩn -> chuyển thẳng về trang tin tức & dự án luôn
 if ($result->num_rows === 0) {
     $stmt->close();
-    header('Location: news.php');
+    header('Location: ' . futa_url('tin-tuc'));
     exit;
 }
 
@@ -32,7 +33,7 @@ $post = $result->fetch_assoc();
 $stmt->close();
 
 if (!$post) {
-    header('Location: news.php');
+    header('Location: ' . futa_url('tin-tuc'));
     exit;
 }
 
@@ -68,8 +69,40 @@ while($row = $recent_posts_result->fetch_assoc()) {
 }
 $recent_posts_stmt->close();
 
-// Thiết lập tiêu đề trang và file CSS (Tái sử dụng CSS của project-detail để giống giao diện)
-$pageTitle = "Tin Tức | " . htmlspecialchars($display_title);
+// Thiết lập tiêu đề trang, SEO Meta và Structured Data (NewsArticle)
+require_once 'includes/seo_helper.php';
+$pageTitle = $display_title;
+$seoTitle = $display_title . ' | Tin Tức FUTA Advertising';
+$pageDescription = !empty($display_excerpt) ? $display_excerpt : $display_content;
+$pageKeywords = $display_title . ', tin tức FUTA Advertising, quảng cáo Phương Trang, quảng cáo ngoài trời';
+$ogType = 'article';
+$canonicalPath = futa_post_url($post['slug']);
+$pageImage = !empty($post['image']) ? $post['image'] : 'assets/images/slideshow/TONG-HOP.png';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Tin Tức', 'url' => 'tin-tuc'],
+    ['name' => $display_title, 'url' => $canonicalPath]
+];
+$publishedIso = !empty($post['created_at']) ? date('c', strtotime($post['created_at'])) : date('c');
+$pageSchemas = [
+    [
+        '@type' => 'NewsArticle',
+        'headline' => $display_title,
+        'description' => futa_clean_meta_text($pageDescription, 160),
+        'image' => [futa_absolute_url($pageImage)],
+        'datePublished' => $publishedIso,
+        'dateModified' => $publishedIso,
+        'author' => [
+            '@type' => 'Organization',
+            'name' => !empty($post['author']) ? $post['author'] : 'FUTA Advertising'
+        ],
+        'publisher' => ['@id' => FUTA_SITE_URL . '/#organization'],
+        'mainEntityOfPage' => [
+            '@type' => 'WebPage',
+            '@id' => futa_absolute_url($canonicalPath)
+        ]
+    ]
+];
 $pageStyles = ['css/project-detail.css']; 
 include 'includes/header.php'; 
 ?>
@@ -80,8 +113,8 @@ include 'includes/header.php';
         <!-- Breadcrumb -->
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.php" data-i18n="news.breadcrumb_home">Trang chủ</a></li>
-                <li class="breadcrumb-item"><a href="news.php" data-i18n="news.breadcrumb_news">Tin Tức</a></li>
+                <li class="breadcrumb-item"><a href="./" data-i18n="news.breadcrumb_home">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="tin-tuc" data-i18n="news.breadcrumb_news">Tin Tức</a></li>
                 <li class="breadcrumb-item active" aria-current="page"><?php echo htmlspecialchars($display_title); ?></li>
             </ol>
         </nav>
@@ -124,7 +157,7 @@ include 'includes/header.php';
                     <!-- Search Widget -->
                     <div class="sidebar-widget">
                         <h3 class="widget-title" data-i18n="news.search">Tìm kiếm</h3>
-                        <form class="search-form" action="news.php" method="GET">
+                        <form class="search-form" action="tin-tuc" method="GET">
                             <input type="text" name="search" data-i18n-placeholder="news.search_placeholder" placeholder="Nhập từ khóa...">
                             <button type="submit"><i class="fas fa-search"></i></button>
                         </form>
@@ -138,8 +171,8 @@ include 'includes/header.php';
                             <?php foreach($recent_posts as $item): ?>
                             <?php if (empty($item['image'])) continue; // Bỏ qua nếu không có ảnh ?>
                             <li>
-                                <a href="news_single.php?slug=<?php echo htmlspecialchars($item['slug']); ?>">
-                                    <img src="<?php echo htmlspecialchars(!empty($item['image']) ? $item['image'] : 'assets/images/placeholder.png'); ?>" alt="" width="100" height="75" loading="lazy" decoding="async">
+                                <a href="<?php echo htmlspecialchars(futa_post_url($item['slug'])); ?>">
+                                    <img src="<?php echo htmlspecialchars(!empty($item['image']) ? $item['image'] : 'assets/images/placeholder.png'); ?>" alt="<?php echo htmlspecialchars($item['title']); ?>" width="100" height="75" loading="lazy" decoding="async">
                                     <div class="latest-post-info">
                                         <span class="latest-post-title"
                                             data-i18n-key="post_title_<?php echo $item['id']; ?>"><?php echo htmlspecialchars($item['title']); ?></span>

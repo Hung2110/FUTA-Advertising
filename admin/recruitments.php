@@ -243,9 +243,15 @@ if (isset($_GET['edit'])) {
                 <p class="mb-0 text-muted">Kiểm soát toàn bộ tin đăng và hồ sơ ứng viên trên một giao diện duy nhất.</p>
             </div>
             <div class="page-header-actions">
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#jobModal">
-                    <i class="fas fa-plus me-1"></i> <span>Thêm<span class="btn-back-text-full"> tin tuyển dụng</span></span>
-                </button>
+                <?php if ($edit_job): ?>
+                    <a href="recruitments.php?new=1" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i> <span>Thêm<span class="btn-back-text-full"> tin tuyển dụng</span></span>
+                    </a>
+                <?php else: ?>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#jobModal">
+                        <i class="fas fa-plus me-1"></i> <span>Thêm<span class="btn-back-text-full"> tin tuyển dụng</span></span>
+                    </button>
+                <?php endif; ?>
             </div>
         </div> 
 
@@ -312,13 +318,29 @@ if (isset($_GET['edit'])) {
                                                 <span><?php echo $job['status'] === 'open' ? 'Đang tuyển' : 'Đã đóng'; ?></span>
                                             </span>
                                         </td>
+                                        <?php
+                                            $job_salary = 'Thỏa thuận';
+                                            $snippet_desc = '';
+                                            if (!empty($job['description'])) {
+                                                if (preg_match('/Mức lương:\s*([^\r\n]+)/i', $job['description'], $salary_m)) {
+                                                    $val_s = trim($salary_m[1]);
+                                                    if (!empty($val_s)) $job_salary = $val_s;
+                                                }
+                                                if (preg_match('/Mô tả công việc:\s*([\s\S]*?)(?=\n[A-ZÀ-Ỹa-zà-ỹ\s]+:|$)/u', $job['description'], $desc_m)) {
+                                                    $snippet_desc = trim($desc_m[1]);
+                                                }
+                                                if (empty($snippet_desc)) {
+                                                    $snippet_desc = trim($job['description']);
+                                                }
+                                            }
+                                        ?>
                                         <td data-label="Mô tả" class="col-desc">
-                                            <div class="description-snippet text-muted" title="<?php echo htmlspecialchars(strip_tags($job['description'])); ?>">
-                                                <?php echo htmlspecialchars(strip_tags($job['description'])); ?>
+                                            <div class="description-snippet text-muted" title="<?php echo htmlspecialchars(strip_tags($snippet_desc)); ?>">
+                                                <?php echo htmlspecialchars(strip_tags($snippet_desc)); ?>
                                             </div>
                                         </td>
                                         <td data-label="Lương" class="col-salary text-center">
-                                            <span class="badge bg-light text-primary border px-2 py-1" style="font-size: 11.5px; font-weight: 600;">Thỏa thuận</span>
+                                            <span class="badge bg-light text-primary border px-2 py-1" style="font-size: 11.5px; font-weight: 600;"><?php echo htmlspecialchars($job_salary); ?></span>
                                         </td>
                                         <td data-label="Ngày tạo" class="col-date text-center">
                                             <div class="table-date-cell">
@@ -367,7 +389,7 @@ if (isset($_GET['edit'])) {
         </div>
     </div>
 
-    <div class="modal fade" id="jobModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="jobModal" tabindex="-1" aria-hidden="true"<?php if ($edit_job || isset($_GET['new'])): ?> data-auto-open="true"<?php endif; ?>>
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -375,7 +397,11 @@ if (isset($_GET['edit'])) {
                         <i class="fas fa-<?php echo $edit_job ? 'edit' : 'plus-circle'; ?> me-2"></i>
                         <?php echo $edit_job ? 'Cập nhật tin tuyển dụng' : 'Thêm tin tuyển dụng mới'; ?>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <?php if ($edit_job): ?>
+                        <a href="recruitments.php" class="btn-close" aria-label="Đóng"></a>
+                    <?php else: ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    <?php endif; ?>
                 </div>
                 <form method="POST" enctype="multipart/form-data">
                     <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
@@ -456,7 +482,11 @@ if (isset($_GET['edit'])) {
                         </div>
                     </div>
                     <div class="modal-footer" style="border-top: 1px solid #e5e7eb; padding: 16px 24px;">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <?php if ($edit_job): ?>
+                            <a href="recruitments.php" class="btn btn-secondary">Đóng</a>
+                        <?php else: ?>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <?php endif; ?>
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-<?php echo $edit_job ? 'save' : 'plus'; ?> me-1"></i>
                             <?php echo $edit_job ? 'Cập nhật' : 'Thêm mới'; ?>

@@ -1,5 +1,24 @@
 <?php 
 $pageTitle = 'Quảng Cáo Kỹ Thuật Số';
+$seoTitle = 'Quảng Cáo Kỹ Thuật Số - Màn Hình LED, LCD & Wifi Marketing | FUTA Advertising';
+$pageDescription = 'Giải pháp quảng cáo kỹ thuật số hiện đại: màn hình LED ngoài trời, màn hình LCD tại bến xe - trạm dừng và Wifi Marketing trên hệ thống Phương Trang toàn quốc.';
+$pageKeywords = 'quảng cáo kỹ thuật số, màn hình LED quảng cáo, màn hình LCD bến xe, wifi marketing Phương Trang, DOOH Việt Nam, FUTA Advertising';
+$canonicalPath = 'quang-cao-ky-thuat-so';
+$pageImage = 'assets/images/slideshow/QC-KTS.jpg';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Quảng Cáo Kỹ Thuật Số', 'url' => 'quang-cao-ky-thuat-so']
+];
+$pageSchemas = [
+    [
+        '@type' => 'Service',
+        'name' => 'Quảng Cáo Kỹ Thuật Số (LED, LCD, Wifi Marketing)',
+        'serviceType' => 'Digital Out-of-Home Advertising',
+        'provider' => ['@id' => 'https://futaadvertising.vn/#organization'],
+        'areaServed' => ['@type' => 'Country', 'name' => 'Vietnam'],
+        'description' => $pageDescription
+    ]
+];
 $pageStyles = ['css/QC-KTS.css'];
 include 'includes/header.php'; 
 ?>
@@ -103,7 +122,7 @@ include 'includes/header.php';
 </section>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="QC-tram-dung.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="news.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="quang-cao-tram-dung" class="mobile-page-nav-btn prev" aria-label="Quảng Cáo Trạm Dừng"><i class="fas fa-chevron-left"></i></a>
+<a href="tin-tuc" class="mobile-page-nav-btn next" aria-label="Tin Tức"><i class="fas fa-chevron-right"></i></a>
 
 <?php include 'includes/footer.php'; ?>

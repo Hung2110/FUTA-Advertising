@@ -1,5 +1,25 @@
 <?php 
 $pageTitle = 'Xe Trung Chuyển';
+$seoTitle = 'Quảng Cáo Trên Xe Trung Chuyển Phương Trang | FUTA Advertising';
+$pageDescription = 'Dịch vụ quảng cáo trên hệ thống xe trung chuyển Phương Trang di chuyển linh hoạt khắp các tuyến đường nội thành và tỉnh thành, tiếp cận khách hàng đúng lúc - đúng người.';
+$pageKeywords = 'quảng cáo xe trung chuyển, quảng cáo xe trung chuyển Phương Trang, dán quảng cáo xe 16 chỗ, FUTA Advertising';
+$canonicalPath = 'xe-trung-chuyen';
+$pageImage = 'assets/images/service/xetrungchuyen-cua.jpg';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Quảng Cáo Trên Xe', 'url' => 'quang-cao-tren-xe'],
+    ['name' => 'Xe Trung Chuyển', 'url' => 'xe-trung-chuyen']
+];
+$pageSchemas = [
+    [
+        '@type' => 'Service',
+        'name' => 'Quảng Cáo Trên Xe Trung Chuyển',
+        'serviceType' => 'Shuttle Van Advertising',
+        'provider' => ['@id' => 'https://futaadvertising.vn/#organization'],
+        'areaServed' => ['@type' => 'Country', 'name' => 'Vietnam'],
+        'description' => $pageDescription
+    ]
+];
 $pageStyles = ['css/xe-trung-chuyen.css'];
 include 'includes/header.php'; 
 ?>
@@ -48,7 +68,7 @@ include 'includes/header.php';
 </section>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="xe-buyt.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="QC-tram-dung.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="xe-buyt-noi-o" class="mobile-page-nav-btn prev" aria-label="Xe Buýt Nội Ô"><i class="fas fa-chevron-left"></i></a>
+<a href="quang-cao-tram-dung" class="mobile-page-nav-btn next" aria-label="Quảng Cáo Trạm Dừng"><i class="fas fa-chevron-right"></i></a>
 
 <?php include 'includes/footer.php'; ?>

@@ -79,7 +79,7 @@ function displayJobs(jobList) {
         const safeLocation = escapeHtml(jobDetails.work_location || 'Đang cập nhật');
         const safeSalary = escapeHtml(jobDetails.salary || 'Thỏa thuận');
         const safeDeadline = escapeHtml(jobDetails.deadline || 'Không giới hạn');
-        const detailUrl = `recruitment-detail.php?id=${job.id}`;
+        const detailUrl = job.detail_url || `tuyen-dung/${job.id}`;
         const excerpt = escapeHtml((job.excerpt || '').replace(/<[^>]*>?/gm, '')).substring(0, 140) + '...';
         const originalExcerpt = escapeHtml((job.excerpt || '').replace(/<[^>]*>?/gm, ''));
 

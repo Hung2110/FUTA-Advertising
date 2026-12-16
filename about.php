@@ -1,5 +1,21 @@
 <?php 
 $pageTitle = 'Giới Thiệu';
+$seoTitle = 'Giới Thiệu FUTA Advertising - Công Ty CP Quảng Cáo FUTA Phương Trang Việt Nam';
+$pageDescription = 'Tìm hiểu FUTA Advertising (FUTA ADS) - đơn vị độc quyền khai thác quảng cáo trên hệ sinh thái Tập đoàn Phương Trang: FUTA Bus Lines, FUTA City Bus, FUTA Express, trạm dừng chân toàn quốc.';
+$pageKeywords = 'giới thiệu FUTA Advertising, công ty quảng cáo Phương Trang, FUTA ADS, hệ sinh thái Phương Trang, truyền thông quảng cáo ngoài trời';
+$canonicalPath = 'gioi-thieu';
+$pageImage = 'assets/images/banners/ban-do-tram-dung.png';
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Giới Thiệu', 'url' => 'gioi-thieu']
+];
+$pageSchemas = [
+    [
+        '@type' => 'AboutPage',
+        'name' => 'Giới Thiệu FUTA Advertising',
+        'description' => $pageDescription
+    ]
+];
 $pageStyles = ['css/about.css'];
 include 'includes/header.php'; 
 ?>
@@ -117,7 +133,7 @@ include 'includes/header.php';
 
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="index.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="ads-car.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="./" class="mobile-page-nav-btn prev" aria-label="Trang Chủ"><i class="fas fa-chevron-left"></i></a>
+<a href="quang-cao-tren-xe" class="mobile-page-nav-btn next" aria-label="Quảng Cáo Trên Xe"><i class="fas fa-chevron-right"></i></a>
 
 <?php include 'includes/footer.php'; ?>

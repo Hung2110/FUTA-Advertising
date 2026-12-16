@@ -1,5 +1,6 @@
 <?php
 require_once 'db.php';
+require_once 'includes/seo_helper.php';
 
 $pageStyles = ['css/news.css'];
 $pageTitle = "Tin Tức & Dự Án";
@@ -56,9 +57,31 @@ if ($result) {
 
 // Nếu tìm kiếm từ khóa mà tin bị ẩn hoặc không có bài nào -> chuyển về trang tin tức & dự án luôn
 if (!empty($search) && empty($items)) {
-    header('Location: news.php');
+    header('Location: ' . futa_url('tin-tuc'));
     exit;
 }
+
+if ($type === 'post') {
+    $seoTitle = 'Tin Tức & Sự Kiện Truyền Thông Quảng Cáo | FUTA Advertising';
+    $pageDescription = 'Cập nhật tin tức mới nhất về thị trường quảng cáo ngoài trời, xu hướng truyền thông và sự kiện nổi bật từ FUTA Advertising (Phương Trang).';
+    $canonicalPath = 'tin-tuc?type=post';
+} elseif ($type === 'project') {
+    $seoTitle = 'Dự Án Quảng Cáo Tiêu Biểu Đã Triển Khai | FUTA Advertising';
+    $pageDescription = 'Khám phá các chiến dịch và dự án quảng cáo trên xe khách, xe buýt, trạm dừng và màn hình LED tiêu biểu do FUTA Advertising thực hiện cho các thương hiệu hàng đầu.';
+    $canonicalPath = 'du-an';
+} else {
+    $seoTitle = 'Tin Tức & Dự Án Quảng Cáo Ngoài Trời | FUTA Advertising';
+    $pageDescription = 'Tổng hợp tin tức truyền thông, sự kiện và các dự án quảng cáo ngoài trời, xe khách, trạm dừng chân, LED tiêu biểu của FUTA Advertising.';
+    $canonicalPath = 'tin-tuc';
+}
+$pageKeywords = 'tin tức FUTA Advertising, dự án quảng cáo Phương Trang, chiến dịch quảng cáo xe khách, quảng cáo ngoài trời, sự kiện FUTA ADS';
+if (!empty($search)) {
+    $metaRobots = 'noindex, follow';
+}
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => ($type === 'project' ? 'Dự Án' : 'Tin Tức & Dự Án'), 'url' => ($type === 'project' ? 'du-an' : 'tin-tuc')]
+];
 
 include 'includes/header.php'; 
 ?>
@@ -68,7 +91,7 @@ include 'includes/header.php';
         <h1 data-i18n="news.page_title">Tin Tức & Dự Án</h1>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb justify-content-center mb-0" style="background: transparent; padding: 0;">
-                <li class="breadcrumb-item"><a href="news.php" class="text-white" data-i18n="news.breadcrumb_home">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="./" class="text-white" data-i18n="news.breadcrumb_home">Trang chủ</a></li>
                 <li class="breadcrumb-item active text-white" aria-current="page" data-i18n="news.page_title">Tin Tức & Dự án</li>
             </ol>
         </nav>
@@ -81,9 +104,9 @@ include 'includes/header.php';
             <!-- Menu phân loại -->
             <div class="filter-menu mb-4 d-flex justify-content-center gap-2">
                 <?php $search_param = !empty($search) ? '&search=' . urlencode($search) : ''; ?>
-                <a href="?type=all<?php echo $search_param; ?>" class="btn <?php echo $type == 'all' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_all">Tất cả</a>
-                <a href="?type=post<?php echo $search_param; ?>" class="btn <?php echo $type == 'post' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_news">Tin Tức</a>
-                <a href="?type=project<?php echo $search_param; ?>" class="btn <?php echo $type == 'project' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_project">Dự án</a>
+                <a href="tin-tuc<?php echo !empty($search) ? '?search=' . urlencode($search) : ''; ?>" class="btn <?php echo $type == 'all' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_all">Tất cả</a>
+                <a href="tin-tuc?type=post<?php echo $search_param; ?>" class="btn <?php echo $type == 'post' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_news">Tin Tức</a>
+                <a href="du-an<?php echo !empty($search) ? '?search=' . urlencode($search) : ''; ?>" class="btn <?php echo $type == 'project' ? 'btn-primary' : 'btn-outline-primary'; ?> rounded-pill px-4" data-i18n="news.filter_project">Dự án</a>
             </div>
 
             <div class="row"> 
@@ -93,7 +116,7 @@ include 'includes/header.php';
                     </div>
                 <?php else: ?>
                     <?php foreach ($items as $item): 
-                        $link = ($item['type'] === 'post') ? 'news_single.php?slug=' . htmlspecialchars($item['slug']) : 'project-detail.php?id=' . htmlspecialchars($item['id']);
+                        $link = ($item['type'] === 'post') ? futa_post_url($item['slug']) : futa_project_url($item['id'], $item['title']);
                         $badge_text = ($item['type'] === 'post') ? 'Tin Tức' : 'Dự án';
                         $badge_class = ($item['type'] === 'post') ? 'bg-info' : 'bg-success';
                         $badge_i18n = ($item['type'] === 'post') ? 'news.filter_news' : 'news.filter_project';
@@ -103,7 +126,7 @@ include 'includes/header.php';
                                 <div class="card h-100 post-card shadow-sm border-0 <?php if (empty($item['image'])) echo 'no-image'; ?>">
                                     <?php if (!empty($item['image'])): ?>
                                         <div class="img-wrapper position-relative">
-                                            <img src="<?php echo htmlspecialchars($item['image']); ?>" class="card-img-top" alt="" width="400" height="250" loading="lazy" decoding="async">
+                                            <img src="<?php echo htmlspecialchars($item['image']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['title']); ?>" width="400" height="250" loading="lazy" decoding="async">
                                         </div>
                                     <?php endif; ?>
                                     <div class="card-body d-flex flex-column">
@@ -135,7 +158,7 @@ include 'includes/header.php';
             <div class="sidebar ps-lg-4">
                 <div class="widget mb-5">
                     <h4 class="widget-title" data-i18n="news.search">Tìm kiếm</h4>
-                    <form action="news.php" method="GET" class="search-form">
+                    <form action="tin-tuc" method="GET" class="search-form">
                         <div class="input-group">
                             <input type="text" name="search" class="form-control" value="<?php echo htmlspecialchars($search); ?>" data-i18n-placeholder="news.search_placeholder" placeholder="Nhập từ khóa...">
                             <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button>
@@ -149,14 +172,14 @@ include 'includes/header.php';
                         <?php 
                         $recent = array_slice($items, 0, 5);
                         foreach($recent as $recent_item): 
-                            $recent_link = ($recent_item['type'] === 'post') ? 'news_single.php?slug=' . htmlspecialchars($recent_item['slug']) : 'project-detail.php?id=' . htmlspecialchars($recent_item['id']);
+                            $recent_link = ($recent_item['type'] === 'post') ? futa_post_url($recent_item['slug']) : futa_project_url($recent_item['id'], $recent_item['title']);
                             $recent_badge_text = ($recent_item['type'] === 'post') ? 'Tin Tức' : 'Dự án';
                         ?>
                         <a href="<?php echo $recent_link; ?>" class="recent-item-link text-decoration-none">
                             <div class="recent-item d-flex mb-3">
                             <?php if (!empty($recent_item['image'])): ?>
                                 <div class="flex-shrink-0">
-                                    <img src="<?php echo htmlspecialchars($recent_item['image']); ?>" alt="" class="rounded" width="100" height="75" style="object-fit: cover;" loading="lazy" decoding="async">
+                                    <img src="<?php echo htmlspecialchars($recent_item['image']); ?>" alt="<?php echo htmlspecialchars($recent_item['title']); ?>" class="rounded" width="100" height="75" style="object-fit: cover;" loading="lazy" decoding="async">
                                 </div>
                             <?php endif; ?>
                             <div class="flex-grow-1 <?php if (!empty($recent_item['image'])) echo 'ms-3'; ?>">
@@ -196,8 +219,8 @@ include 'includes/header.php';
 </div>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="QC-ky-thuat-so.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="recruitment.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="quang-cao-ky-thuat-so" class="mobile-page-nav-btn prev" aria-label="Quảng Cáo Kỹ Thuật Số"><i class="fas fa-chevron-left"></i></a>
+<a href="tuyen-dung" class="mobile-page-nav-btn next" aria-label="Tuyển Dụng"><i class="fas fa-chevron-right"></i></a>
 
 <script src="js/news.js"></script>
 <?php include 'includes/footer.php'; ?>

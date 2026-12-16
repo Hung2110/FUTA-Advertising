@@ -2,53 +2,53 @@
   <div class="nav-center">
     <!-- Logo -->
     <div class="logo">
-      <a href="index.php">
-        <img src="assets/images/logo/Advertising.png" alt="FUTA Logo" width="225" height="60" fetchpriority="high" decoding="async">
+      <a href="./">
+        <img src="assets/images/logo/Advertising.png" alt="FUTA Advertising Logo" width="225" height="60" fetchpriority="high" decoding="async">
       </a>
     </div>
 
     <!-- Menu -->
     <ul class="nav-links">
-      <li><a href="index.php" data-i18n="nav.home">Trang Chủ</a></li>
-      <li><a href="about.php" data-i18n="nav.about">Giới Thiệu</a></li>
+      <li><a href="./" data-i18n="nav.home">Trang Chủ</a></li>
+      <li><a href="gioi-thieu" data-i18n="nav.about">Giới Thiệu</a></li>
 
       <li class="has-dropdown">
-        <a href="#" data-i18n="nav.services">Dịch Vụ</a>
+        <a href="javascript:void(0)" data-i18n="nav.services">Dịch Vụ</a>
         <ul class="dropdown-content">
 
           <li class="has-sub">
-            <a href="ads-car.php" data-i18n="nav.ads_car">Quảng Cáo Trên Xe</a>
+            <a href="quang-cao-tren-xe" data-i18n="nav.ads_car">Quảng Cáo Trên Xe</a>
             <ul class="dropdown-sub">
-              <li><a href="xe-tuyen.php" data-i18n="nav.xe_tuyen">Xe Tuyến</a></li>
-              <li><a href="xe-buyt.php" data-i18n="nav.xe_buyt">Xe Buýt</a></li>
-              <li><a href="xe-trung-chuyen.php" data-i18n="nav.xe_trung_chuyen">Xe Trung Chuyển</a></li>
+              <li><a href="xe-tuyen-lien-tinh" data-i18n="nav.xe_tuyen">Xe Tuyến</a></li>
+              <li><a href="xe-buyt-noi-o" data-i18n="nav.xe_buyt">Xe Buýt</a></li>
+              <li><a href="xe-trung-chuyen" data-i18n="nav.xe_trung_chuyen">Xe Trung Chuyển</a></li>
             </ul>
           </li>
 
           <li class="has-sub">
-            <a href="QC-tram-dung.php" data-i18n="nav.ads_station">Quảng Cáo Trạm Dừng</a>
+            <a href="quang-cao-tram-dung" data-i18n="nav.ads_station">Quảng Cáo Trạm Dừng</a>
             <ul class="dropdown-sub">
-              <li><a href="QC-tram-dung.php#pano" data-i18n="nav.pano">Pano</a></li>
-              <li><a href="QC-tram-dung.php#billboard" data-i18n="nav.billboard">Billboard</a></li>
-              <li><a href="QC-tram-dung.php#lightbox" data-i18n="nav.lightbox">Light Box</a></li>
+              <li><a href="quang-cao-tram-dung#pano" data-i18n="nav.pano">Pano</a></li>
+              <li><a href="quang-cao-tram-dung#billboard" data-i18n="nav.billboard">Billboard</a></li>
+              <li><a href="quang-cao-tram-dung#lightbox" data-i18n="nav.lightbox">Light Box</a></li>
             </ul>
           </li>
 
           <li class="has-sub">
-            <a href="QC-ky-thuat-so.php" data-i18n="nav.ads_digital">Quảng Cáo Kỹ Thuật Số</a>
+            <a href="quang-cao-ky-thuat-so" data-i18n="nav.ads_digital">Quảng Cáo Kỹ Thuật Số</a>
             <ul class="dropdown-sub">
-              <li><a href="QC-ky-thuat-so.php#led" data-i18n="nav.led">Màn Hình LED</a></li>
-              <li><a href="QC-ky-thuat-so.php#lcd" data-i18n="nav.lcd">Màn Hình LCD</a></li>
-              <li><a href="QC-ky-thuat-so.php#wfmkt" data-i18n="nav.wifi">Wifi Marketing</a></li>
+              <li><a href="quang-cao-ky-thuat-so#led" data-i18n="nav.led">Màn Hình LED</a></li>
+              <li><a href="quang-cao-ky-thuat-so#lcd" data-i18n="nav.lcd">Màn Hình LCD</a></li>
+              <li><a href="quang-cao-ky-thuat-so#wfmkt" data-i18n="nav.wifi">Wifi Marketing</a></li>
             </ul>
           </li>
 
         </ul>
       </li>
 
-     <li><a href="news.php" data-i18n="nav.news">Tin Tức</a></li>
-      <li><a href="recruitment.php" data-i18n="nav.recruitment">Tuyển Dụng</a></li>
-      <li><a href="contact.php" data-i18n="nav.contact">Liên Hệ</a></li>
+      <li><a href="tin-tuc" data-i18n="nav.news">Tin Tức</a></li>
+      <li><a href="tuyen-dung" data-i18n="nav.recruitment">Tuyển Dụng</a></li>
+      <li><a href="lien-he" data-i18n="nav.contact">Liên Hệ</a></li>
     </ul>
 
     <!-- Language Selector -->
@@ -69,61 +69,61 @@
 <aside class="mobile-sidebar" id="mobileSidebar">
   <div class="mobile-sidebar-header">
     <div class="mobile-sidebar-logo">
-      <img src="assets/images/logo/Advertising.png" alt="FUTA Logo" width="168" height="45" decoding="async">
+      <img src="assets/images/logo/Advertising.png" alt="FUTA Advertising Logo" width="168" height="45" decoding="async">
     </div>
-    <button class="mobile-sidebar-close" id="closeMobileSidebar">
+    <button class="mobile-sidebar-close" id="closeMobileSidebar" aria-label="Đóng menu">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
   <nav class="mobile-sidebar-nav">
     <ul class="mobile-sidebar-links">
-      <li><a href="index.php" data-i18n="nav.home">Trang Chủ</a></li>
-      <li><a href="about.php" data-i18n="nav.about">Giới Thiệu</a></li>
+      <li><a href="./" data-i18n="nav.home">Trang Chủ</a></li>
+      <li><a href="gioi-thieu" data-i18n="nav.about">Giới Thiệu</a></li>
       <li class="has-submenu-mobile">
-        <a href="#" class="submenu-toggle" data-i18n="nav.services">
+        <a href="javascript:void(0)" class="submenu-toggle" data-i18n="nav.services">
           Dịch Vụ <span class="arrow">▸</span>
         </a>
         <ul class="submenu-mobile">
           <li class="has-submenu-mobile">
-            <a href="ads-car.php" class="submenu-toggle" data-i18n="nav.ads_car">
+            <a href="quang-cao-tren-xe" class="submenu-toggle" data-i18n="nav.ads_car">
               Quảng Cáo Trên Xe <span class="arrow">▸</span>
             </a>
             <ul class="submenu-mobile">
-              <li><a href="ads-car.php" data-i18n="nav.overview">Tổng quan</a></li>
-              <li><a href="xe-tuyen.php" data-i18n="nav.xe_tuyen">Xe Tuyến</a></li>
-              <li><a href="xe-buyt.php" data-i18n="nav.xe_buyt">Xe Buýt</a></li>
-              <li><a href="xe-trung-chuyen.php" data-i18n="nav.xe_trung_chuyen">Xe Trung Chuyển</a></li>
+              <li><a href="quang-cao-tren-xe" data-i18n="nav.overview">Tổng quan</a></li>
+              <li><a href="xe-tuyen-lien-tinh" data-i18n="nav.xe_tuyen">Xe Tuyến</a></li>
+              <li><a href="xe-buyt-noi-o" data-i18n="nav.xe_buyt">Xe Buýt</a></li>
+              <li><a href="xe-trung-chuyen" data-i18n="nav.xe_trung_chuyen">Xe Trung Chuyển</a></li>
             </ul>
           </li>
           <li class="has-submenu-mobile">
-            <a href="QC-tram-dung.php" class="submenu-toggle" data-i18n="nav.ads_station">
+            <a href="quang-cao-tram-dung" class="submenu-toggle" data-i18n="nav.ads_station">
               Quảng Cáo Trạm Dừng <span class="arrow">▸</span>
             </a>
             <ul class="submenu-mobile">
-              <li><a href="QC-tram-dung.php" data-i18n="nav.overview">Tổng quan</a></li>
-              <li><a href="QC-tram-dung.php#pano" data-i18n="nav.pano">Pano</a></li>
-              <li><a href="QC-tram-dung.php#billboard" data-i18n="nav.billboard">Billboard</a></li>
-              <li><a href="QC-tram-dung.php#lightbox" data-i18n="nav.lightbox">Light Box</a></li>
-              <li><a href="QC-tram-dung.php#standee" data-i18n="nav.standee">Standee</a></li>
+              <li><a href="quang-cao-tram-dung" data-i18n="nav.overview">Tổng quan</a></li>
+              <li><a href="quang-cao-tram-dung#pano" data-i18n="nav.pano">Pano</a></li>
+              <li><a href="quang-cao-tram-dung#billboard" data-i18n="nav.billboard">Billboard</a></li>
+              <li><a href="quang-cao-tram-dung#lightbox" data-i18n="nav.lightbox">Light Box</a></li>
+              <li><a href="quang-cao-tram-dung#standee" data-i18n="nav.standee">Standee</a></li>
             </ul>
           </li>
           <li class="has-submenu-mobile">
-            <a href="QC-ky-thuat-so.php" class="submenu-toggle" data-i18n="nav.ads_digital">
+            <a href="quang-cao-ky-thuat-so" class="submenu-toggle" data-i18n="nav.ads_digital">
               Quảng Cáo Kỹ Thuật Số <span class="arrow">▸</span>
             </a>
             <ul class="submenu-mobile">
-              <li><a href="QC-ky-thuat-so.php" data-i18n="nav.overview">Tổng quan</a></li>
-              <li><a href="QC-ky-thuat-so.php#led" data-i18n="nav.led">Màn Hình LED</a></li>
-              <li><a href="QC-ky-thuat-so.php#lcd" data-i18n="nav.lcd">Màn Hình LCD</a></li>
-              <li><a href="QC-ky-thuat-so.php#wfmkt" data-i18n="nav.wifi">Wifi Marketing</a></li>
+              <li><a href="quang-cao-ky-thuat-so" data-i18n="nav.overview">Tổng quan</a></li>
+              <li><a href="quang-cao-ky-thuat-so#led" data-i18n="nav.led">Màn Hình LED</a></li>
+              <li><a href="quang-cao-ky-thuat-so#lcd" data-i18n="nav.lcd">Màn Hình LCD</a></li>
+              <li><a href="quang-cao-ky-thuat-so#wfmkt" data-i18n="nav.wifi">Wifi Marketing</a></li>
             </ul>
           </li>
         </ul>
       </li>
 
-      <li><a href="news.php" data-i18n="nav.news">Tin Tức</a></li>
-      <li><a href="recruitment.php" data-i18n="nav.recruitment">Tuyển Dụng</a></li>
-      <li><a href="contact.php" data-i18n="nav.contact">Liên Hệ</a></li>
+      <li><a href="tin-tuc" data-i18n="nav.news">Tin Tức</a></li>
+      <li><a href="tuyen-dung" data-i18n="nav.recruitment">Tuyển Dụng</a></li>
+      <li><a href="lien-he" data-i18n="nav.contact">Liên Hệ</a></li>
     </ul>
   </nav>
 

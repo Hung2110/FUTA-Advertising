@@ -1,9 +1,27 @@
 <?php 
 $pageTitle = 'Quảng Cáo Trên Xe';
+$seoTitle = 'Quảng Cáo Trên Xe Khách, Xe Buýt & Xe Trung Chuyển Toàn Quốc | FUTA Advertising';
+$pageDescription = 'Dịch vụ quảng cáo trên hơn 3.000 xe khách liên tỉnh, xe buýt nội ô và xe trung chuyển Phương Trang. Phủ sóng 34+ tỉnh thành, tiếp cận hàng triệu lượt khách mỗi ngày.';
+$pageKeywords = 'quảng cáo trên xe, quảng cáo xe khách Phương Trang, quảng cáo xe buýt, quảng cáo xe trung chuyển, transit advertising, FUTA Advertising';
+$canonicalPath = 'quang-cao-tren-xe';
+$pageImage = 'assets/images/slideshow/QC_Xe.png';
+$pageStyles = ['css/ads-car.css'];
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Quảng Cáo Trên Xe', 'url' => 'quang-cao-tren-xe']
+];
+$pageSchemas = [
+    [
+        '@type' => 'Service',
+        'name' => 'Dịch Vụ Quảng Cáo Trên Xe',
+        'serviceType' => 'Transit Advertising',
+        'provider' => ['@id' => 'https://futaadvertising.vn/#organization'],
+        'areaServed' => ['@type' => 'Country', 'name' => 'Vietnam'],
+        'description' => $pageDescription
+    ]
+];
 include 'includes/header.php'; 
 ?>
-<!---->
-<link rel="stylesheet" href="css/ads-car.css">
 <section class="img-section">
     <img src="assets/images/slideshow/QC_Xe.png"
          alt="Quảng Cáo Trên Xe"
@@ -21,7 +39,7 @@ include 'includes/header.php';
     </p>
     <!-- Item 1 -->
 <div class="intercity-section">
-  <div class="section-title" onclick="window.location.href='xe-tuyen.php'" data-i18n="ads_car.section_tuyen">
+  <div class="section-title" onclick="window.location.href='xe-tuyen-lien-tinh'" data-i18n="ads_car.section_tuyen">
   Xe Tuyến Liên Tỉnh</div>
      <p class="intercity-desc" data-i18n="ads_car.section_tuyen_desc">
      Mỗi chuyến xe là một hành trình đưa thương hiệu của bạn lan tỏa rộng rãi, phủ sóng hàng chục tỉnh thành, tiếp cận hàng triệu khách hàng trên mọi nẻo đường.
@@ -64,7 +82,7 @@ include 'includes/header.php';
     </div>
 <!-- Item 2 -->
 <div class="intercity-section">
-   <div class="section-title" onclick="window.location.href='xe-buyt.php'">
+   <div class="section-title" onclick="window.location.href='xe-buyt-noi-o'">
       <span data-i18n="nav.xe_buyt">Xe Buýt Nội Ô</span>
   </div>
      <p class="intercity-desc" data-i18n="ads_car.section_buyt_desc">
@@ -115,7 +133,7 @@ include 'includes/header.php';
 </div>
  <!--Item 3-->
 <div class="intercity-section">
-    <div class="section-title" onclick="window.location.href='xe-trung-chuyen.php'" data-i18n="nav.xe_trung_chuyen">
+    <div class="section-title" onclick="window.location.href='xe-trung-chuyen'" data-i18n="nav.xe_trung_chuyen">
       Xe Trung Chuyển 
     </div>
      <p class="intercity-desc" data-i18n="ads_car.section_trungchuyen_desc">
@@ -160,7 +178,7 @@ include 'includes/header.php';
 </section>
 
 <!-- Nút chuyển trang trên Mobile -->
-<a href="about.php" class="mobile-page-nav-btn prev"><i class="fas fa-chevron-left"></i></a>
-<a href="xe-tuyen.php" class="mobile-page-nav-btn next"><i class="fas fa-chevron-right"></i></a>
+<a href="gioi-thieu" class="mobile-page-nav-btn prev" aria-label="Giới Thiệu"><i class="fas fa-chevron-left"></i></a>
+<a href="xe-tuyen-lien-tinh" class="mobile-page-nav-btn next" aria-label="Xe Tuyến Liên Tỉnh"><i class="fas fa-chevron-right"></i></a>
 
 <?php include 'includes/footer.php'; ?>

@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# Chặn lập chỉ mục các khu vực quản trị, hệ thống và tệp riêng tư
+Disallow: /admin/
+Disallow: /includes/
+Disallow: /vendor/
+Disallow: /config/
+Disallow: /sql/
+Disallow: /uploads/cv/
+Disallow: /uploads/chat/
+Disallow: /*?preview=1
+Disallow: /*?search=
+Disallow: /*&search=
+
+# Khai báo Sitemap XML tự động cập nhật
+Sitemap: https://futaadvertising.vn/sitemap.xml

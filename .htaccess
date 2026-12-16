@@ -16,18 +16,27 @@ RedirectMatch 404 ^/includes/
 RedirectMatch 404 ^/vendor/
 RedirectMatch 404 ^/\.git/
 
-# URL Rewriting
+# URL Rewriting (URL thân thiện hiển thị tên trang thay cho tên file .php)
 RewriteEngine On
 
-# Blog List
-RewriteRule ^blog/?$ blog.php [L]
+# Dynamic XML Sitemap
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
-# Blog Single - catch slugs that are not files/directories and not specific pages
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} !^/FUTA_PHP/tuyen-dung/
-RewriteCond %{REQUEST_URI} !^/(FUTA_PHP/)?(index|about|contact|project|projects|recruitment|blog|api|map|xe-tuyen|xe-buyt|xe-trung-chuyen|QC-ky-thuat-so|QC-tram-dung|animation|buyt-noi-o)(\.php)?/?$
-RewriteRule ^([a-zA-Z0-9-]+)/?$ blog_single.php?slug=$1 [QSA,L]
+# Các trang chính với URL thân thiện
+RewriteRule ^gioi-thieu/?$ about.php [QSA,L]
+RewriteRule ^quang-cao-tren-xe/?$ ads-car.php [QSA,L]
+RewriteRule ^xe-tuyen-lien-tinh/?$ xe-tuyen.php [QSA,L]
+RewriteRule ^xe-buyt-noi-o/?$ xe-buyt.php [QSA,L]
+RewriteRule ^xe-trung-chuyen/?$ xe-trung-chuyen.php [QSA,L]
+RewriteRule ^quang-cao-tram-dung/?$ QC-tram-dung.php [QSA,L]
+RewriteRule ^quang-cao-ky-thuat-so/?$ QC-ky-thuat-so.php [QSA,L]
+RewriteRule ^tin-tuc/?$ news.php [QSA,L]
+RewriteRule ^tin-tuc/([^/]+)/?$ news_single.php?slug=$1 [QSA,L]
+RewriteRule ^du-an/?$ news.php?type=project [QSA,L]
+RewriteRule ^du-an/([0-9]+)(?:-[^/]+)?/?$ project-detail.php?id=$1 [QSA,L]
+RewriteRule ^tuyen-dung/?$ recruitment.php [QSA,L]
+RewriteRule ^tuyen-dung/([0-9]+)(?:-[^/]+)?/?$ recruitment-detail.php?id=$1 [QSA,L]
+RewriteRule ^lien-he/?$ contact.php [QSA,L]
 
 # Limit upload size (though better in php.ini)
 php_value upload_max_filesize 50M

@@ -205,9 +205,11 @@ if ($has_chat_table) {
                     <span class="badge bg-secondary-subtle text-secondary ms-1 mt-1 mt-sm-0 align-middle"><?php echo isset($display_role_str) ? htmlspecialchars($display_role_str) : ''; ?></span>
                 </p>
             </div>
-            <div class="text-end d-none d-sm-block">
-                <div class="text-muted small">Hôm nay</div>
-                <div class="fw-bold fs-5 text-dark"><?php echo date('d/m/Y'); ?></div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-end d-none d-sm-block">
+                    <div class="text-muted small">Hôm nay</div>
+                    <div class="fw-bold fs-5 text-dark"><?php echo date('d/m/Y'); ?></div>
+                </div>
             </div>
         </div>
         
@@ -863,7 +865,7 @@ if ($has_chat_table) {
                                 <thead>
                                     <tr>
                                         <th scope="col" class="col-w-40">Người gửi</th>
-                                        <th scope="col" class="col-w-36">Yêu cầu tư vấn</th>
+                                        <th scope="col" class="col-w-36">Nội dung</th>
                                         <th scope="col" class="text-center col-w-24">Trạng thái</th>
                                     </tr>
                                 </thead>
@@ -882,8 +884,8 @@ if ($has_chat_table) {
                                                     </div>
                                                 </td>
                                                 <td data-label="Nội dung">
-                                                    <span class="text-secondary text-truncate d-block table-title-truncate-md" title="<?php echo htmlspecialchars($c['subject'] ?? ''); ?>">
-                                                        <?php echo !empty($c['subject']) ? htmlspecialchars($c['subject']) : '<em class="text-muted small">Tư vấn quảng cáo</em>'; ?>
+                                                    <span class="text-secondary text-truncate d-block table-title-truncate-md" title="<?php echo htmlspecialchars($c['message'] ?? ''); ?>">
+                                                        <?php echo !empty($c['message']) ? htmlspecialchars($c['message']) : '<em class="text-muted small">Chưa có nội dung</em>'; ?>
                                                     </span>
                                                 </td>
                                                 <td data-label="Trạng thái" class="text-center">

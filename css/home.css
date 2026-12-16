@@ -353,7 +353,9 @@
   border-radius: 14px;
   border: 1px solid #edf2f7;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .feature-item:hover {
@@ -390,7 +392,7 @@
 }
 
 .service-header {
-  max-width: 860px;
+  max-width: 1200px;
   margin: 0 auto 35px;
   padding: 0 15px;
 }
@@ -407,6 +409,22 @@
   color: #555;
   margin-bottom: 35px;
   line-height: 1.6;
+}
+
+.service-header .service-description .desc-line {
+  display: block;
+}
+
+@media (min-width: 992px) {
+  .service-header .service-description .desc-line {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .service-header .service-description {
+    font-size: 18px;
+  }
 }
 
 .service-description b {
@@ -431,7 +449,9 @@
   overflow: hidden;
   background-color: #f8fafc;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
   display: block;
   width: 100%;
   height: auto;
@@ -474,7 +494,10 @@
   transform: translateY(100%);
   opacity: 0;
   visibility: hidden;
-  transition: transform 0.35s ease, opacity 0.35s ease, visibility 0.35s ease;
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease,
+    visibility 0.35s ease;
   pointer-events: none;
 }
 

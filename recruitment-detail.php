@@ -134,7 +134,43 @@ if (empty($details['description']) && empty($details['requirements']) && empty($
     $details['description'] = $description_content;
 }
 
-$pageTitle = htmlspecialchars($job['title']);
+require_once 'includes/seo_helper.php';
+$pageTitle = $job['title'];
+$seoTitle = 'Tuyển Dụng ' . $job['title'] . ' | FUTA Advertising';
+$pageDescription = 'FUTA Advertising tuyển dụng vị trí ' . $job['title'] . ' tại ' . ($details['work_location'] ?: 'TP. Hồ Chí Minh') . '. Mức lương: ' . $details['salary'] . '. ' . $details['description'];
+$pageKeywords = 'tuyển dụng ' . $job['title'] . ', việc làm FUTA Advertising, tuyển dụng Phương Trang, ' . ($details['work_location'] ?: 'Hồ Chí Minh');
+$canonicalPath = futa_job_url($job['id'], $job['title'] ?? '');
+if (isset($_GET['preview']) && $_GET['preview'] == 1) {
+    $metaRobots = 'noindex, nofollow';
+}
+$breadcrumbs = [
+    ['name' => 'Trang Chủ', 'url' => '/'],
+    ['name' => 'Tuyển Dụng', 'url' => 'tuyen-dung'],
+    ['name' => $job['title'], 'url' => $canonicalPath]
+];
+$jobSchema = [
+    '@type' => 'JobPosting',
+    'title' => $job['title'],
+    'description' => futa_clean_meta_text($description_content, 1000),
+    'datePosted' => !empty($job['created_at']) ? date('Y-m-d', strtotime($job['created_at'])) : date('Y-m-d'),
+    'employmentType' => 'FULL_TIME',
+    'hiringOrganization' => [
+        '@type' => 'Organization',
+        'name' => 'CÔNG TY CP QUẢNG CÁO FUTA PHƯƠNG TRANG VIỆT NAM',
+        'sameAs' => FUTA_SITE_URL . '/',
+        'logo' => futa_absolute_url('assets/images/logo/Advertising.png')
+    ],
+    'jobLocation' => [
+        '@type' => 'Place',
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => '218 Đề Thám, Phường Bến Thành',
+            'addressLocality' => !empty($details['work_location']) ? $details['work_location'] : 'Thành phố Hồ Chí Minh',
+            'addressCountry' => 'VN'
+        ]
+    ]
+];
+$pageSchemas = [$jobSchema];
 $pageStyles = ['css/recruitment-detail.css'];
 $bodyClass = 'recruitment-detail-page';
 include 'includes/header.php';
